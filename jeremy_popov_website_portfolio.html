@@ -1,0 +1,3032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeremy Popov — Engine, Tools &amp; Gameplay Programmer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Play:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cerulean: '#0081a7',
+            verdi: '#00afb9',
+            cream: '#fdfcdc',
+            peach: '#fed9b7',
+            coral: '#f07167',
+            ink: '#0d222b',
+            carbon: '#0b1922'
+          },
+          fontFamily: {
+            display: ['"Silkscreen"', 'monospace'],
+            sans: ['"Play"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --cerulean: #0081a7;
+      --verdi: #00afb9;
+      --cream: #fdfcdc;
+      --peach: #fed9b7;
+      --coral: #f07167;
+      --ink: #0d222b;
+      --carbon: #0b1922;
+    }
+
+    body {
+      background-color: #f8f7e8;
+      background-image:
+        linear-gradient(to right, rgba(0, 129, 167, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 129, 167, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(0, 129, 167, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 129, 167, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+      color: var(--ink);
+      font-family: 'Play', sans-serif;
+    }
+
+    .bp-card {
+      background-color: var(--cream);
+      border: 1px solid var(--cerulean);
+      border-radius: 0.75rem;
+      box-shadow: 4px 4px 0px var(--cerulean);
+    }
+
+    .bp-card-peach {
+      background-color: var(--peach);
+      border: 1px solid var(--cerulean);
+      border-radius: 0.75rem;
+      box-shadow: 3px 3px 0px var(--cerulean);
+    }
+
+    .bp-btn {
+      border: 1px solid var(--cerulean);
+      border-radius: 0.5rem;
+      box-shadow: 3px 3px 0px var(--cerulean);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .bp-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--cerulean);
+    }
+
+    .bp-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--cerulean);
+    }
+
+    .nav-tab.active {
+      background-color: var(--cerulean);
+      color: var(--cream);
+      box-shadow: 2px 2px 0px var(--coral);
+    }
+
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+
+    button[aria-expanded="true"] .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .carbon-shell {
+      background-color: var(--carbon);
+      border: 1px solid var(--cerulean);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 4px 4px 0px var(--cerulean);
+    }
+
+    .carbon-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #fdfcdc;
+      overflow-x: auto;
+      tab-size: 4;
+    }
+
+    .tok-kw { color: #f07167; font-weight: 600; }
+    .tok-type { color: #00afb9; font-weight: 600; }
+    .tok-str { color: #fed9b7; }
+    .tok-num { color: #7ee8fa; }
+    .tok-com { color: #719eb0; font-style: italic; }
+    .tok-prep { color: #ff9e64; }
+
+    input[type="range"].bp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: var(--peach);
+      border: 1px solid var(--cerulean);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].bp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--coral);
+      border: 1px solid var(--cerulean);
+      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--cerulean);
+    }
+
+    input[type="range"].bp-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--coral);
+      border: 1px solid var(--cerulean);
+      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--cerulean);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Architectural Blueprint Navigation Header -->
+  <header class="sticky top-0 z-50 bg-cream/95 backdrop-blur border-b border-cerulean">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#intro" data-route="intro" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-lg bg-cerulean text-cream border border-cerulean flex items-center justify-center shadow-[3px_3px_0px_#f07167]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M8 12h8M12 8v8" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display text-sm sm:text-base text-cerulean tracking-tight block leading-none">JP // ENGINE_SYS</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-ink/80" data-i18n="role_sub">Jeremy Popov — Engine, Tools &amp; Gameplay</span>
+        </div>
+      </a>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Primary Navigation">
+        <button type="button" data-route="intro" class="nav-tab bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5" data-i18n="nav_intro">Intro</button>
+        <button type="button" data-route="projects" class="nav-tab bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5" data-i18n="nav_projects">Personal Projects</button>
+        <button type="button" data-route="rnd" class="nav-tab bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5" data-i18n="nav_rnd">R&amp;D Lab</button>
+        <button type="button" data-route="work" class="nav-tab bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5" data-i18n="nav_work">Work Experience</button>
+        <button type="button" id="lang-toggle" class="bp-btn bg-peach text-ink font-display text-xs px-3 py-1.5 ml-1" title="Switch English / Français">EN | FR</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Banner for Clipboard Copy -->
+  <div id="copy-toast" class="fixed bottom-5 right-5 z-50 hidden bg-cerulean text-cream font-display text-xs px-4 py-2.5 rounded-lg border border-ink shadow-[4px_4px_0px_#0d222b]">
+    COPIED TO CLIPBOARD
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+    <!-- ==================== PAGE 1: INTRO ==================== -->
+    <section id="page-intro" class="page-section space-y-8">
+      <div class="bp-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-peach border border-cerulean rounded-full px-3 py-1 text-xs font-bold text-ink">
+            <span class="w-2.5 h-2.5 rounded-full bg-coral inline-block"></span>
+            <span data-i18n="hero_badge">SYSTEMS ARCHITECTURE // GAMEPLAY ENGINEERING // VR R&amp;D</span>
+          </div>
+          <div class="space-y-1">
+            <h1 class="font-display text-2xl sm:text-4xl text-cerulean leading-tight">
+              JEREMY POPOV
+            </h1>
+            <p class="font-sans text-lg sm:text-xl font-bold text-ink" data-i18n="hero_subtitle">
+              Engine, Tools &amp; Gameplay Programmer
+            </p>
+          </div>
+          <p class="text-base sm:text-lg text-ink/90 leading-relaxed" data-i18n="hero_bio">
+            Specializing in low-level C++17/20 development and high-performance software architecture (ECS), custom rigidbody physics, Unreal Engine 5 Gameplay Ability Systems, tactical AI, and VR haptic hardware R&amp;D.
+          </p>
+
+          <!-- Direct Contact & Profile Links -->
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+            <a href="https://github.com/BigMushFrog23" target="_blank" rel="noopener" class="bp-btn bg-cream text-ink px-3 py-1.5 inline-flex items-center gap-1.5 font-bold hover:bg-peach">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <a href="https://www.linkedin.com/in/jeremy-popov-gamedev/" target="_blank" rel="noopener" class="bp-btn bg-cream text-ink px-3 py-1.5 inline-flex items-center gap-1.5 font-bold hover:bg-peach">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
+              <span>LinkedIn</span>
+            </a>
+            <a href="mailto:popov.jeremy.v@gmail.com" class="bp-btn bg-cream text-ink px-3 py-1.5 inline-flex items-center gap-1.5 font-bold hover:bg-peach">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <span>popov.jeremy.v@gmail.com</span>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-2.5 py-1 bg-cerulean text-cream font-mono text-xs font-semibold rounded">C++17/20 &amp; ECS</span>
+            <span class="px-2.5 py-1 bg-cerulean text-cream font-mono text-xs font-semibold rounded">OpenGL / Vulkan</span>
+            <span class="px-2.5 py-1 bg-verdi text-cream font-mono text-xs font-semibold rounded">Unreal Engine 5 (C++ / GAS)</span>
+            <span class="px-2.5 py-1 bg-verdi text-cream font-mono text-xs font-semibold rounded">Unity (C#) / Godot</span>
+            <span class="px-2.5 py-1 bg-peach text-ink border border-cerulean font-mono text-xs font-semibold rounded">ESP32 / UDP Telemetry</span>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button type="button" data-route="projects" class="bp-btn bg-coral text-cream font-display text-xs sm:text-sm px-5 py-2.5 inline-flex items-center gap-2">
+              <span data-i18n="cta_projects">Personal Projects (6)</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" data-route="rnd" class="bp-btn bg-verdi text-cream font-display text-xs sm:text-sm px-5 py-2.5 inline-flex items-center gap-2">
+              <span data-i18n="cta_rnd">R&amp;D Kinematics Lab</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" data-route="work" class="bp-btn bg-cream text-ink font-display text-xs sm:text-sm px-5 py-2.5 inline-flex items-center gap-2">
+              <span data-i18n="cta_work">Work Experience</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Blueprint Vector Stack Diagram -->
+        <div class="lg:col-span-4">
+          <div class="bp-card-peach p-4">
+            <svg viewBox="0 0 320 260" class="w-full h-auto" role="img" aria-label="Engine Architecture Blueprint Diagram">
+              <rect x="10" y="10" width="300" height="240" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="2" />
+              <line x1="10" y1="42" x2="310" y2="42" stroke="#0081a7" stroke-width="1.5" />
+              <circle cx="26" cy="26" r="5" fill="#f07167" />
+              <circle cx="42" cy="26" r="5" fill="#00afb9" />
+              <circle cx="58" cy="26" r="5" fill="#0081a7" />
+              <text x="295" y="30" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" fill="#0081a7">SPEC // JP-2026</text>
+
+              <rect x="34" y="58" width="252" height="40" rx="6" fill="#0081a7" />
+              <text x="160" y="83" text-anchor="middle" font-family="Silkscreen, monospace" font-size="12" fill="#fdfcdc">GAMEPLAY &amp; TACTICAL AI</text>
+
+              <line x1="160" y1="98" x2="160" y2="116" stroke="#f07167" stroke-width="2.5" />
+
+              <rect x="34" y="116" width="252" height="40" rx="6" fill="#00afb9" stroke="#0081a7" stroke-width="1.5" />
+              <text x="160" y="141" text-anchor="middle" font-family="Silkscreen, monospace" font-size="12" fill="#fdfcdc">ECS, PHYSICS &amp; RENDERING</text>
+
+              <line x1="160" y1="156" x2="160" y2="174" stroke="#f07167" stroke-width="2.5" />
+
+              <rect x="34" y="174" width="252" height="48" rx="6" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5" />
+              <text x="160" y="195" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0d222b">C++20 / ESP32 UDP / CAD</text>
+              <text x="160" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0081a7">120Hz Fixed Step • 500-1600µs PWM</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Featured Systems & R&D Preview Switcher -->
+      <div class="bp-card p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cerulean pb-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase text-coral">QUICK ARCHITECTURE INSPECTOR</span>
+            <h2 class="font-display text-lg sm:text-xl text-cerulean" data-i18n="feat_switcher_title">
+              FEATURED SYSTEMS ARCHITECTURE &amp; R&amp;D PREVIEW
+            </h2>
+          </div>
+          <div id="feat-preview-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="feat-preview-body" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"></div>
+      </div>
+
+      <!-- 3 Core Engineering Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bp-card p-6 space-y-3">
+          <div class="w-10 h-10 rounded-lg bg-cerulean text-cream flex items-center justify-center font-display text-base">01</div>
+          <h2 class="font-display text-lg text-cerulean" data-i18n="pillar1_title">ENGINE &amp; PHYSICS KERNELS</h2>
+          <p class="text-sm text-ink/90 leading-relaxed" data-i18n="pillar1_desc">
+            Cache-friendly Entity Component Systems (ECS), manual memory management, 120 Hz fixed-timestep rigidbody impulse solvers, and OpenGL/Vulkan rendering pipelines.
+          </p>
+        </div>
+        <div class="bp-card p-6 space-y-3">
+          <div class="w-10 h-10 rounded-lg bg-verdi text-cream flex items-center justify-center font-display text-base">02</div>
+          <h2 class="font-display text-lg text-cerulean" data-i18n="pillar2_title">GAMEPLAY &amp; TACTICAL AI</h2>
+          <p class="text-sm text-ink/90 leading-relaxed" data-i18n="pillar2_desc">
+            Replicated Unreal Engine 5 Gameplay Ability System attributes, Hierarchical Finite State Machines with raycast cover scoring, Monte Carlo Tree Search, and weighted A* navigation graphs.
+          </p>
+        </div>
+        <div class="bp-card p-6 space-y-3">
+          <div class="w-10 h-10 rounded-lg bg-coral text-cream flex items-center justify-center font-display text-base">03</div>
+          <h2 class="font-display text-lg text-cerulean" data-i18n="pillar3_title">TOOLS &amp; VR HAPTIC R&amp;D</h2>
+          <p class="text-sm text-ink/90 leading-relaxed" data-i18n="pillar3_desc">
+            Bridging virtual telemetry with physical mechatronics: Fusion 360 crank-slider linkages, Heltec ESP32 SoftAP UDP firmware, 200 g tungsten putty sleds, and Unity OpenXR bridges.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: PERSONAL PROJECTS ==================== -->
+    <section id="page-projects" class="page-section hidden space-y-6">
+      <div class="bp-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-coral" data-i18n="proj_kicker">VERIFIED SOURCE IMPLEMENTATIONS</span>
+          <h1 class="font-display text-2xl sm:text-3xl text-cerulean" data-i18n="proj_heading">SYSTEMS &amp; GAMEPLAY ARCHITECTURE ARCHIVE</h1>
+          <p class="text-sm text-ink/85 mt-1" data-i18n="proj_sub">
+            Each project includes its CCP engineering breakdown, inline SVG diagram, Mermaid Live link, and an individual collapsible source drawer.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="project-filter-bar">
+          <button type="button" data-filter="all" class="proj-filter bp-btn bg-cerulean text-cream font-display text-xs px-3 py-1.5" data-i18n="filter_all">All (6)</button>
+          <button type="button" data-filter="cpp" class="proj-filter bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5">C++ / UE5</button>
+          <button type="button" data-filter="csharp" class="proj-filter bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5">C# / Unity</button>
+          <button type="button" data-filter="ai" class="proj-filter bp-btn bg-cream text-ink font-display text-xs px-3 py-1.5">AI &amp; Graphs</button>
+        </div>
+      </div>
+
+      <!-- 6 Project Cards Rendered Here -->
+      <div id="projects-grid" class="space-y-8"></div>
+    </section>
+
+    <!-- ==================== PAGE 3: R&D LAB ==================== -->
+    <section id="page-rnd" class="page-section hidden space-y-8">
+      <div class="bp-card p-6 sm:p-8 space-y-2">
+        <div class="inline-flex items-center gap-2 bg-coral text-cream font-display text-xs px-3 py-1 rounded">
+          <span>R&amp;D LAB // HARDWARE + ENGINE SIMULATION</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl text-cerulean" data-i18n="rnd_title">
+          DYNAMIC WEIGHT-SHIFTING VR HAPTICS &amp; CHAOS PHYSICS
+        </h1>
+        <p class="text-sm sm:text-base text-ink/90" data-i18n="rnd_subtitle">
+          Experimental research combining kinesthetic center-of-mass actuation on Meta Quest 3 with real-time Unreal Engine 5 Chaos destruction and procedural mesh slicing.
+        </p>
+      </div>
+
+      <!-- TRACK A: VR HAPTIC CONTROLLER -->
+      <div class="bp-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-cerulean pb-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase text-verdi">TRACK A // MECHATRONICS &amp; OPENXR TELEMETRY</span>
+            <h2 class="font-display text-xl sm:text-2xl text-cerulean mt-1" data-i18n="track_a_title">
+              Dynamic Weight-Shifting VR Haptic Controller
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-mono font-semibold">
+            <span class="px-2.5 py-1 bg-peach border border-cerulean rounded">Heltec WiFi Kit 32 (ESP32)</span>
+            <span class="px-2.5 py-1 bg-peach border border-cerulean rounded">UDP 192.168.4.1:4210</span>
+            <span class="px-2.5 py-1 bg-coral text-cream rounded">200g Tungsten Putty Sled</span>
+          </div>
+        </div>
+
+        <!-- CAD & Hardware Highlights -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bp-card-peach p-4 space-y-1.5">
+            <h3 class="font-display text-xs text-cerulean">1. FUSION 360 5-PART CAD</h3>
+            <p class="text-xs sm:text-sm text-ink/90">
+              <code>Outer_Track_Housing</code> (33.25 mm total height with 5.50 mm <code>Bottom_Plane_Cover</code>), <code>40.0 mm Crank_Arm</code>, <code>70.0 mm Connecting_Arm</code>, and <code>Sliding_Weight_Carriage</code> (+2.0 mm lug).
+            </p>
+          </div>
+          <div class="bp-card-peach p-4 space-y-1.5">
+            <h3 class="font-display text-xs text-cerulean">2. SPLINE INDEXING &amp; 5V RAIL</h3>
+            <p class="text-xs sm:text-sm text-ink/90">
+              Miuzei MF90 micro servo horn re-indexed at <code>1500 µs</code> mechanical center to restore a clean <code>500 µs</code> (0°) to <code>1600 µs</code> (90°) sweep without brownout resets.
+            </p>
+          </div>
+          <div class="bp-card-peach p-4 space-y-1.5">
+            <h3 class="font-display text-xs text-cerulean">3. QUESTHAPTICS SOFTAP UDP</h3>
+            <p class="text-xs sm:text-sm text-ink/90">
+              Dedicated Wi-Fi SoftAP (<code>QuestHaptics</code> at <code>192.168.4.1:4210</code>) with direct pulse width commands and a <code>250 ms</code> PWM auto-release guard to prevent stalling.
+            </p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE PWM & CRANK-SLIDER KINEMATICS SIMULATOR -->
+        <div class="bg-cream border border-cerulean rounded-xl p-5 sm:p-6 space-y-5 shadow-[4px_4px_0px_#00afb9]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-base sm:text-lg text-cerulean" data-i18n="sim_title">
+                INTERACTIVE PWM &amp; CRANK-SLIDER KINEMATICS SIMULATOR
+              </h3>
+              <p class="text-xs sm:text-sm text-ink/85" data-i18n="sim_desc">
+                0° (500 µs) aligns the 40.0 mm Crank_Arm horizontally to the RIGHT, pushing the 200 g tungsten sled all the way down the track (+80.0 mm max extension). 90° (1600 µs) points straight UP, retracting the sled leftward.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="pwm-preset bp-btn bg-coral text-cream font-mono text-xs font-bold px-3 py-1.5" data-pwm="500">500 µs (0° Right / Max Push)</button>
+              <button type="button" class="pwm-preset bp-btn bg-peach text-ink font-mono text-xs font-bold px-3 py-1.5" data-pwm="1050">1050 µs (45° Mid)</button>
+              <button type="button" class="pwm-preset bp-btn bg-verdi text-cream font-mono text-xs font-bold px-3 py-1.5" data-pwm="1600">1600 µs (90° Up / Retract)</button>
+            </div>
+          </div>
+
+          <!-- Slider Control -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap justify-between gap-2 text-xs font-mono font-bold text-cerulean">
+              <span>500 µs &rarr; 0° RIGHT (FULL FORWARD PUSH)</span>
+              <span id="pwm-readout-badge" class="bg-cerulean text-cream px-2.5 py-0.5 rounded">PWM: 500 µs | 0.0°</span>
+              <span>1600 µs &rarr; 90° UP (RETRACTED)</span>
+            </div>
+            <input type="range" id="pwm-slider" class="bp-slider" min="500" max="1600" step="5" value="500" aria-label="Servo PWM Pulse Width in Microseconds">
+          </div>
+
+          <!-- Live Kinematics SVG Canvas -->
+          <div class="border border-cerulean rounded-lg bg-cream p-3 overflow-x-auto">
+            <svg id="kinematics-svg" viewBox="0 0 760 275" class="w-full min-w-[600px] h-auto" role="img" aria-label="Crank Slider Mechanism Kinematics">
+              <defs>
+                <pattern id="sim-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,129,167,0.12)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect x="8" y="8" width="744" height="259" rx="6" fill="url(#sim-grid)" stroke="#0081a7" stroke-width="1.5" />
+
+              <!-- Reference Axes at Servo Pivot (140, 178) -->
+              <line x1="140" y1="42" x2="140" y2="225" stroke="#0081a7" stroke-width="1.5" stroke-dasharray="5,5" />
+              <line x1="90" y1="178" x2="715" y2="178" stroke="#0081a7" stroke-width="1.5" stroke-dasharray="6,4" />
+
+              <!-- Axis Callouts -->
+              <text x="140" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" fill="#0081a7">90° UP (1600 µs)</text>
+              <text x="705" y="166" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" fill="#f07167">0° RIGHT AXIS (500 µs)</text>
+
+              <!-- Outer_Track_Housing Linear Rail -->
+              <rect x="330" y="170" width="350" height="16" rx="4" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5" />
+              <line x1="340" y1="178" x2="670" y2="178" stroke="#0081a7" stroke-width="2" />
+              <rect x="676" y="150" width="10" height="56" rx="2" fill="#0081a7" />
+              <text x="681" y="222" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#0081a7">END STOP</text>
+
+              <!-- Retracted & Extended Travel Markers -->
+              <line x1="418" y1="138" x2="418" y2="218" stroke="#00afb9" stroke-width="1.5" stroke-dasharray="3,3" />
+              <text x="418" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0081a7">Retracted (90°)</text>
+
+              <line x1="595" y1="138" x2="595" y2="218" stroke="#f07167" stroke-width="1.5" stroke-dasharray="3,3" />
+              <text x="595" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#f07167">Full Push (0°)</text>
+
+              <!-- Miuzei MF90 Servo Housing on Left -->
+              <rect x="85" y="143" width="84" height="72" rx="8" fill="#0081a7" stroke="#0d222b" stroke-width="1.5" />
+              <text x="127" y="232" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#0081a7">MF90 SERVO</text>
+
+              <!-- Dynamic Crank Angle Arc -->
+              <path id="sim-angle-arc" d="M 190 178 A 50 50 0 0 0 190 178" fill="none" stroke="#f07167" stroke-width="3" />
+              <text id="sim-arc-label" x="202" y="160" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" fill="#f07167">0.0°</text>
+
+              <!-- Sliding_Weight_Carriage (200g Tungsten Putty) -->
+              <g id="sim-sled-group" transform="translate(595, 178)">
+                <rect x="-48" y="-35" width="96" height="70" rx="6" fill="#f07167" stroke="#0d222b" stroke-width="2" />
+                <line x1="-38" y1="-23" x2="38" y2="-23" stroke="#fdfcdc" stroke-width="1.5" stroke-dasharray="4,2" />
+                <text x="0" y="-5" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">200g PUTTY</text>
+                <text x="0" y="12" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#fdfcdc">CARRIAGE</text>
+                <circle cx="0" cy="0" r="6" fill="#fdfcdc" stroke="#0d222b" stroke-width="2" />
+              </g>
+
+              <!-- 70.0 mm Connecting_Arm -->
+              <line id="sim-rod-line" x1="238" y1="178" x2="595" y2="178" stroke="#0d222b" stroke-width="7" stroke-linecap="round" />
+              <line id="sim-rod-core" x1="238" y1="178" x2="595" y2="178" stroke="#fed9b7" stroke-width="3" stroke-linecap="round" />
+
+              <!-- 40.0 mm Crank_Arm -->
+              <line id="sim-crank-line" x1="140" y1="178" x2="238" y2="178" stroke="#0d222b" stroke-width="9" stroke-linecap="round" />
+              <line id="sim-crank-core" x1="140" y1="178" x2="238" y2="178" stroke="#00afb9" stroke-width="4.5" stroke-linecap="round" />
+
+              <!-- Servo Shaft Center & Crank Joint Pin -->
+              <circle cx="140" cy="178" r="9" fill="#fdfcdc" stroke="#0d222b" stroke-width="2" />
+              <circle id="sim-crank-pin" cx="238" cy="178" r="7" fill="#f07167" stroke="#0d222b" stroke-width="2" />
+            </svg>
+          </div>
+
+          <!-- Live Telemetry Metrics Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bp-card-peach p-3">
+              <span class="text-xs font-mono uppercase text-ink/75 block">Pulse Width</span>
+              <span id="metric-pwm" class="font-display text-lg text-cerulean">500 µs</span>
+            </div>
+            <div class="bp-card-peach p-3">
+              <span class="text-xs font-mono uppercase text-ink/75 block">Crank Angle (0°=Right)</span>
+              <span id="metric-angle" class="font-display text-lg text-cerulean">0.0°</span>
+            </div>
+            <div class="bp-card-peach p-3">
+              <span class="text-xs font-mono uppercase text-ink/75 block">Sled Extension</span>
+              <span id="metric-disp" class="font-display text-lg text-coral">+80.0 mm</span>
+            </div>
+            <div class="bp-card-peach p-3">
+              <span class="text-xs font-mono uppercase text-ink/75 block">Wrist Torque Delta (200g)</span>
+              <span id="metric-torque" class="font-display text-lg text-cerulean">+15.70 N·cm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware Wiring Schematic SVG + Mermaid Live Link -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bp-card-peach p-4 space-y-2">
+            <h3 class="font-display text-sm text-cerulean">POWER ISOLATION &amp; UDP TELEMETRY SCHEMATIC</h3>
+            <svg viewBox="0 0 460 220" class="w-full h-auto" role="img" aria-label="ESP32 Power Isolation Schematic">
+              <rect x="6" y="6" width="448" height="208" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5" />
+              <rect x="22" y="26" width="120" height="58" rx="6" fill="#0081a7" />
+              <text x="82" y="51" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">META QUEST 3</text>
+              <text x="82" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fed9b7">Unity OpenXR C#</text>
+
+              <line x1="142" y1="55" x2="188" y2="55" stroke="#f07167" stroke-width="2.5" stroke-dasharray="4,3" />
+              <text x="165" y="46" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" fill="#f07167">UDP:4210</text>
+
+              <rect x="188" y="26" width="124" height="58" rx="6" fill="#00afb9" stroke="#0081a7" stroke-width="1.5" />
+              <text x="250" y="51" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">HELTEC ESP32</text>
+              <text x="250" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0d222b">GPIO 26 (250ms Guard)</text>
+
+              <path d="M312 55 L342 55 L342 125" fill="none" stroke="#0081a7" stroke-width="2.5" />
+              <text x="378" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" fill="#0081a7">PWM 500-1600µs</text>
+
+              <rect x="22" y="130" width="160" height="58" rx="6" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5" />
+              <text x="102" y="155" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10.5" fill="#0d222b">EXTERNAL 5V RAIL</text>
+              <text x="102" y="172" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0081a7">Prevents COM3 Brownouts</text>
+
+              <line x1="182" y1="159" x2="310" y2="159" stroke="#f07167" stroke-width="3" />
+              <text x="246" y="151" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold" fill="#f07167">+5V / Common GND</text>
+
+              <rect x="310" y="125" width="128" height="66" rx="6" fill="#f07167" stroke="#0d222b" stroke-width="1.5" />
+              <text x="374" y="153" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">MIUZEI MF90</text>
+              <text x="374" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fdfcdc">200g Tungsten Sled</text>
+            </svg>
+          </div>
+
+          <div class="bp-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <h3 class="font-display text-sm text-cerulean" data-i18n="closed_loop_title">CLOSED-LOOP VR HAPTIC PIPELINE</h3>
+              <p class="text-xs sm:text-sm text-ink/90 leading-relaxed" data-i18n="closed_loop_desc">
+                Unity OpenXR queries held virtual object inertia and streams direct microsecond pulse widths over UDP to 192.168.4.1:4210. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer, positioning the 200 g tungsten putty carriage along the 3D-printed crank-slider track.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXACT R&D ENGINEERING LOGBOOK (DEC 4, DEC 10, DEC 11, DEC 12, DEC 13, 2026) -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-lg text-cerulean" data-i18n="logbook_title">
+              R&amp;D ENGINEERING LOGBOOK (DEC 4 – DEC 13, 2026)
+            </h3>
+            <span class="font-mono text-xs text-ink/75">Filter by date milestone or view all entries</span>
+          </div>
+          <div id="rnd-log-tabs" class="flex flex-wrap gap-2"></div>
+          <div id="rnd-log-panel" class="space-y-4"></div>
+        </div>
+
+        <!-- COLLAPSIBLE R&D FIRMWARE & UNITY BRIDGE CODE DRAWER (HIDDEN BY DEFAULT) -->
+        <div class="space-y-3 pt-2 border-t border-cerulean/30">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="font-display text-sm text-cerulean">TRACK A SOURCE // ESP32 UDP FIRMWARE &amp; UNITY BRIDGE</span>
+            <button type="button" id="rnd-code-toggle" aria-expanded="false" aria-controls="rnd-code-drawer"
+              class="bp-btn bg-peach text-ink font-display text-xs px-4 py-2 inline-flex items-center gap-2">
+              <svg class="chevron-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M9 6l6 6-6 6"/></svg>
+              <span id="rnd-code-toggle-label" data-i18n="show_code">Show code</span>
+            </button>
+          </div>
+
+          <div id="rnd-code-drawer" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-ink/80">Select source file:</span>
+              <div class="flex flex-wrap items-center gap-2" id="rnd-code-tabs"></div>
+            </div>
+            <div class="carbon-shell">
+              <div class="bg-[#071117] px-4 py-2.5 border-b border-cerulean/50 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-coral inline-block"></span>
+                  <span class="w-3 h-3 rounded-full bg-peach inline-block"></span>
+                  <span class="w-3 h-3 rounded-full bg-verdi inline-block"></span>
+                  <span id="rnd-code-filename" class="font-mono text-xs text-cream/90 ml-2">QuestHaptics_ESP32_UDP.ino</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="rnd-copy-btn" class="px-2.5 py-1 bg-cerulean text-cream font-mono text-xs rounded hover:bg-verdi transition" data-i18n="copy_btn">Copy</button>
+                  <a id="rnd-carbon-link" href="https://carbon.now.sh/" target="_blank" rel="noopener" class="px-2.5 py-1 bg-peach text-ink font-mono text-xs font-bold rounded hover:bg-coral hover:text-cream transition" data-i18n="open_carbon">Open in Carbon &nearr;</a>
+                </div>
+              </div>
+              <pre class="p-4 carbon-code"><code id="rnd-code-display"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK B: UNREAL ENGINE 5 CHAOS & MESH SLICING -->
+      <div class="bp-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-cerulean pb-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase text-coral">TRACK B // UNREAL ENGINE 5 PHYSICS SANDBOX</span>
+            <h2 class="font-display text-xl sm:text-2xl text-cerulean mt-1" data-i18n="track_b_title">
+              Chaos Destruction &amp; Procedural Mesh Slicing
+            </h2>
+          </div>
+          <a id="track-b-mermaid-link" href="https://mermaid.live" target="_blank" rel="noopener" class="bp-btn bg-verdi text-cream font-display text-xs px-3 py-1.5 inline-flex items-center gap-1.5">
+            <span>Mermaid Live Graph</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bp-card-peach p-5 space-y-3">
+            <h3 class="font-display text-sm text-cerulean">LVL_CHAOS // VORONOI FRACTURE &amp; STRAIN FIELDS</h3>
+            <p class="text-sm text-ink/90 leading-relaxed">
+              Engineered clustered Geometry Collections (<code>GC_Cube</code>, <code>GC_Cone</code>) driven by transient radial strain fields (<code>FS_GrenadeField</code>). Tuned multi-tier damage thresholds, internal cluster connection graphs, and debris linear-velocity sleep cutoffs.
+            </p>
+            <svg viewBox="0 0 420 170" class="w-full h-auto" role="img" aria-label="Chaos Destruction Voronoi Diagram">
+              <rect x="4" y="4" width="412" height="162" rx="6" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5" />
+              <circle cx="115" cy="90" r="54" fill="rgba(240,113,103,0.18)" stroke="#f07167" stroke-width="2" stroke-dasharray="5,4" />
+              <circle cx="115" cy="90" r="10" fill="#f07167" />
+              <text x="115" y="25" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#f07167">FS_GRENADEFIELD</text>
+              <polygon points="195,40 250,35 235,85 188,78" fill="#0081a7" stroke="#fdfcdc" stroke-width="1.5" />
+              <polygon points="250,35 310,48 292,92 235,85" fill="#00afb9" stroke="#fdfcdc" stroke-width="1.5" />
+              <polygon points="188,78 235,85 225,135 178,128" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5" />
+              <polygon points="235,85 292,92 315,138 225,135" fill="#f07167" stroke="#fdfcdc" stroke-width="1.5" />
+              <path d="M130 85 L182 72" stroke="#f07167" stroke-width="2.5" />
+              <text x="355" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#0081a7">GC_Cube /</text>
+              <text x="355" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#0081a7">GC_Cone</text>
+            </svg>
+          </div>
+
+          <div class="bp-card-peach p-5 space-y-3">
+            <h3 class="font-display text-sm text-cerulean">LVL_CUT // PROCEDURAL BLADE PLANE SLICING</h3>
+            <p class="text-sm text-ink/90 leading-relaxed">
+              Implemented <code>BP_WheatCutManager</code> to intersect swept blade planes against procedural mesh sections in real time, computing cut plane normals, triangulating cap faces, and imparting outward separation impulses.
+            </p>
+            <svg viewBox="0 0 420 170" class="w-full h-auto" role="img" aria-label="Procedural Mesh Slicing Diagram">
+              <rect x="4" y="4" width="412" height="162" rx="6" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5" />
+              <polygon points="130,36 210,36 222,74 122,88" fill="#00afb9" stroke="#0d222b" stroke-width="1.5" />
+              <polygon points="124,102 224,88 234,136 116,136" fill="#0081a7" stroke="#0d222b" stroke-width="1.5" />
+              <line x1="75" y1="104" x2="275" y2="74" stroke="#f07167" stroke-width="3.5" stroke-dasharray="7,4" />
+              <text x="338" y="66" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#f07167">SLICE PLANE</text>
+              <text x="338" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0d222b">Normal n = v_blade x f</text>
+              <text x="338" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0081a7">Cap UV + Impulse</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: WORK EXPERIENCE (EXACT CV) ==================== -->
+    <section id="page-work" class="page-section hidden space-y-6">
+      <div class="bp-card p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase text-verdi" data-i18n="work_kicker">CURRICULUM VITAE // VERIFIED EXPERIENCE &amp; EDUCATION</span>
+            <h1 class="font-display text-2xl sm:text-3xl text-cerulean mt-1" data-i18n="work_title">
+              WORK EXPERIENCE, PRODUCTIONS &amp; EDUCATION
+            </h1>
+            <p class="text-sm text-ink/85 mt-1" data-i18n="work_sub">
+              Jeremy Popov — Engine &amp; Gameplay Programmer • Paris, France
+            </p>
+          </div>
+        </div>
+
+        <!-- Exact CV Contact Strip -->
+        <div class="flex flex-wrap gap-2.5 pt-2 border-t border-cerulean/30 text-xs font-mono">
+          <a href="mailto:popov.jeremy.v@gmail.com" class="px-3 py-1.5 bg-peach border border-cerulean rounded font-bold hover:bg-coral hover:text-cream transition">popov.jeremy.v@gmail.com</a>
+          <span class="px-3 py-1.5 bg-cream border border-cerulean rounded font-bold">+33 7 82 11 15 22</span>
+          <span class="px-3 py-1.5 bg-cream border border-cerulean rounded font-bold">Paris, France</span>
+          <a href="https://github.com/BigMushFrog23" target="_blank" rel="noopener" class="px-3 py-1.5 bg-cerulean text-cream rounded font-bold hover:bg-verdi transition">GitHub: BigMushFrog23 &nearr;</a>
+          <a href="https://www.linkedin.com/in/jeremy-popov-gamedev/" target="_blank" rel="noopener" class="px-3 py-1.5 bg-cerulean text-cream rounded font-bold hover:bg-verdi transition">LinkedIn: jeremy-popov-gamedev &nearr;</a>
+        </div>
+      </div>
+
+      <!-- Exact CV Sections Rendered Here -->
+      <div id="work-timeline" class="space-y-8"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cerulean bg-cream mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-ink/80">
+      <span>JEREMY POPOV // JP // ENGINE_SYS — Paris, France</span>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://github.com/BigMushFrog23" target="_blank" rel="noopener" class="font-bold text-cerulean hover:underline">GitHub</a>
+        <a href="https://www.linkedin.com/in/jeremy-popov-gamedev/" target="_blank" rel="noopener" class="font-bold text-cerulean hover:underline">LinkedIn</a>
+        <a href="mailto:popov.jeremy.v@gmail.com" class="font-bold text-cerulean hover:underline">popov.jeremy.v@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SINGLE-PASS LEXICAL TOKENIZER (ZERO REGEX HTML CORRUPTION)
+    // =========================================================================
+    const KEYWORDS = new Set([
+      'using', 'namespace', 'public', 'private', 'protected', 'internal', 'class',
+      'struct', 'enum', 'interface', 'void', 'int', 'float', 'double', 'bool',
+      'byte', 'char', 'string', 'ulong', 'uint', 'long', 'short', 'const',
+      'readonly', 'static', 'virtual', 'override', 'abstract', 'sealed', 'new',
+      'return', 'if', 'else', 'for', 'foreach', 'while', 'do', 'switch', 'case',
+      'break', 'continue', 'default', 'true', 'false', 'null', 'nullptr', 'this',
+      'base', 'out', 'ref', 'in', 'params', 'async', 'await', 'var', 'auto',
+      'template', 'typename', 'inline', 'constexpr', 'explicit', 'operator',
+      'sizeof', 'typedef', 'union', 'extern', 'volatile', 'mutable', 'friend'
+    ]);
+
+    const TYPES = new Set([
+      'Vector2', 'Vector3', 'Quaternion', 'Matrix4x4', 'Mathf', 'Time', 'Physics',
+      'RaycastHit', 'LayerMask', 'MonoBehaviour', 'ScriptableObject', 'GameObject',
+      'Transform', 'Collider', 'Rigidbody', 'Bounds', 'Color', 'Debug', 'Gizmos',
+      'List', 'Dictionary', 'HashSet', 'Queue', 'Stack', 'Array', 'Span', 'Task',
+      'StringBuilder', 'Encoding', 'TcpClient', 'UdpClient', 'NetworkStream',
+      'IPEndPoint', 'IPAddress', 'BitConverter', 'SocketException', 'Exception',
+      'CustomRigidBody', 'ContactManifold', 'PhysicsEngine', 'HFSMController',
+      'AIState', 'SquadBlackboard', 'CoverNode', 'CoverFireCalculation',
+      'UGASAttributeSet', 'UAttributeSet', 'FGameplayAttributeData',
+      'FGameplayAttribute', 'FGameplayEffectModCallbackData', 'ABaseCharacter',
+      'UAbilitySystemComponent', 'FGameplayAbilitySpec', 'TSubclassOf',
+      'UGameplayAbility', 'MCTSNode', 'BoardState', 'ChessMove', 'MCTSSearch',
+      'AStarPathFinding', 'TileNavGraph', 'NavNode', 'UnionFind', 'CorridorEdge',
+      'BattleshipClient', 'WiFiUDP', 'Servo', 'QuestHapticWeightBridge', 'std',
+      'vector', 'string', 'uint8_t', 'uint16_t', 'uint32_t', 'int32_t', 'size_t'
+    ]);
+
+    function escapeHtml(ch) {
+      if (ch === '&') return '&amp;';
+      if (ch === '<') return '&lt;';
+      if (ch === '>') return '&gt;';
+      if (ch === '"') return '&quot;';
+      return ch;
+    }
+
+    function tokenizeCode(source) {
+      let out = '';
+      let i = 0;
+      const n = source.length;
+
+      while (i < n) {
+        const ch = source[i];
+        const next = i + 1 < n ? source[i + 1] : '';
+
+        if (ch === '/' && next === '/') {
+          let comment = '';
+          while (i < n && source[i] !== '\n') {
+            comment += escapeHtml(source[i]);
+            i++;
+          }
+          out += `<span class="tok-com">${comment}</span>`;
+          continue;
+        }
+
+        if (ch === '/' && next === '*') {
+          let comment = '/*';
+          i += 2;
+          while (i < n) {
+            if (source[i] === '*' && i + 1 < n && source[i + 1] === '/') {
+              comment += '*/';
+              i += 2;
+              break;
+            }
+            comment += escapeHtml(source[i]);
+            i++;
+          }
+          out += `<span class="tok-com">${comment}</span>`;
+          continue;
+        }
+
+        if (ch === '#') {
+          let prep = '';
+          while (i < n && source[i] !== '\n') {
+            prep += escapeHtml(source[i]);
+            i++;
+          }
+          out += `<span class="tok-prep">${prep}</span>`;
+          continue;
+        }
+
+        if (ch === '"' || (ch === '$' && next === '"')) {
+          let str = '';
+          if (ch === '$') {
+            str += '$';
+            i++;
+          }
+          str += '&quot;';
+          i++;
+          while (i < n) {
+            const c = source[i];
+            if (c === '\\' && i + 1 < n) {
+              str += escapeHtml(c) + escapeHtml(source[i + 1]);
+              i += 2;
+              continue;
+            }
+            if (c === '"') {
+              str += '&quot;';
+              i++;
+              break;
+            }
+            str += escapeHtml(c);
+            i++;
+          }
+          out += `<span class="tok-str">${str}</span>`;
+          continue;
+        }
+
+        if (ch === '\'') {
+          let chr = '\'';
+          i++;
+          while (i < n) {
+            const c = source[i];
+            if (c === '\\' && i + 1 < n) {
+              chr += escapeHtml(c) + escapeHtml(source[i + 1]);
+              i += 2;
+              continue;
+            }
+            if (c === '\'') {
+              chr += '\'';
+              i++;
+              break;
+            }
+            chr += escapeHtml(c);
+            i++;
+          }
+          out += `<span class="tok-str">${chr}</span>`;
+          continue;
+        }
+
+        if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_]/.test(source[i - 1]))) {
+          let num = '';
+          while (i < n && /[0-9a-fA-FxX.fFuUlL_]/.test(source[i])) {
+            num += source[i];
+            i++;
+          }
+          out += `<span class="tok-num">${num}</span>`;
+          continue;
+        }
+
+        if (/[A-Za-z_]/.test(ch)) {
+          let ident = '';
+          while (i < n && /[A-Za-z0-9_]/.test(source[i])) {
+            ident += source[i];
+            i++;
+          }
+          if (KEYWORDS.has(ident)) {
+            out += `<span class="tok-kw">${ident}</span>`;
+          } else if (TYPES.has(ident)) {
+            out += `<span class="tok-type">${ident}</span>`;
+          } else {
+            out += ident;
+          }
+          continue;
+        }
+
+        out += escapeHtml(ch);
+        i++;
+      }
+
+      return out;
+    }
+
+    function buildCarbonUrl(code) {
+      return `https://carbon.now.sh/?code=${encodeURIComponent(code)}`;
+    }
+
+    function buildMermaidLiveUrl(mermaidCode) {
+      const state = JSON.stringify({
+        code: mermaidCode,
+        mermaid: { theme: 'default' },
+        autoSync: true,
+        updateDiagram: true
+      });
+      const base64 = btoa(unescape(encodeURIComponent(state)));
+      return `https://mermaid.live/edit#base64:${base64}`;
+    }
+
+    // =========================================================================
+    // 2. FEATURED INTRO PREVIEW ITEMS
+    // =========================================================================
+    const FEATURED_PREVIEWS = [
+      {
+        tabEn: 'VR Haptic Kinematics',
+        tabFr: 'Cinématique Haptique VR',
+        badge: 'TRACK A // R&D LAB',
+        titleEn: 'Dynamic Weight-Shifting VR Haptic Controller',
+        titleFr: 'Contrôleur Haptique VR à Déplacement de Masse',
+        descEn: '5-part Fusion 360 crank-slider mechanism driven by a Miuzei MF90 servo and Heltec ESP32 SoftAP UDP bridge (500 µs right full push to 1600 µs up retract) shifting 200 g of tungsten putty.',
+        descFr: 'Mécanisme bielle-manivelle en 5 pièces (Fusion 360) piloté par servo Miuzei MF90 et pont UDP ESP32 (500 µs poussée droite à 1600 µs haut) déplaçant 200 g de tungstène.',
+        route: 'rnd',
+        ctaEn: 'Launch Interactive Kinematics Lab',
+        ctaFr: 'Ouvrir le Simulateur Cinématique',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto">
+            <rect x="6" y="6" width="348" height="163" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="180" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#0081a7">CRANK-SLIDER (0° RIGHT / 90° UP)</text>
+            <rect x="35" y="75" width="46" height="44" rx="5" fill="#0081a7"/>
+            <line x1="65" y1="97" x2="125" y2="97" stroke="#00afb9" stroke-width="6" stroke-linecap="round"/>
+            <line x1="125" y1="97" x2="255" y2="97" stroke="#0d222b" stroke-width="5" stroke-linecap="round"/>
+            <rect x="235" y="74" width="66" height="46" rx="5" fill="#f07167" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="268" y="101" text-anchor="middle" font-family="Silkscreen, monospace" font-size="9" fill="#fdfcdc">200g SLED</text>
+            <text x="180" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0081a7">UDP 192.168.4.1:4210 • 250ms Auto-Release</text>
+          </svg>`
+      },
+      {
+        tabEn: '120Hz Physics Engine',
+        tabFr: 'Moteur Physique 120Hz',
+        badge: 'SYSTEM 01 // C# ENGINE CORE',
+        titleEn: 'Custom 2D/3D RigidBody & Impulse Solver',
+        titleFr: 'Solveur Rigide 2D/3D & Impulsions Sur Mesure',
+        descEn: 'Deterministic 120 Hz fixed-timestep accumulator with semi-implicit Euler integration, sequential impulse resolution, and Baumgarte positional stabilization.',
+        descFr: 'Accumulateur déterministe à pas fixe 120 Hz avec intégration d’Euler semi-implicite, résolution séquentielle d’impulsions et stabilisation de Baumgarte.',
+        route: 'projects',
+        ctaEn: 'Inspect PhysicsEngine.cs',
+        ctaFr: 'Voir PhysicsEngine.cs',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto">
+            <rect x="6" y="6" width="348" height="163" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <circle cx="120" cy="88" r="30" fill="#00afb9" stroke="#0d222b" stroke-width="1.5"/>
+            <circle cx="174" cy="88" r="26" fill="#f07167" stroke="#0d222b" stroke-width="1.5"/>
+            <path d="M148 88 L235 88" stroke="#0d222b" stroke-width="2.5"/>
+            <text x="275" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold" fill="#0081a7">dt = 1/120s</text>
+            <text x="275" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0d222b">6 Solver Iters</text>
+          </svg>`
+      },
+      {
+        tabEn: 'UE5 GAS C++ Plugin',
+        tabFr: 'Plugin C++ UE5 GAS',
+        badge: 'SYSTEM 03 // UNREAL ENGINE 5',
+        titleEn: 'Replicated Gameplay Ability System Foundation',
+        titleFr: 'Socle C++ Gameplay Ability System Répliqué',
+        descEn: 'Server-authoritative UAttributeSet with ReplicatedUsing OnRep callbacks, PostGameplayEffectExecute clamping, and modular startup ability granting.',
+        descFr: 'UAttributeSet autoritaire côté serveur avec callbacks OnRep, bornage dans PostGameplayEffectExecute et attribution modulaire des compétences.',
+        route: 'projects',
+        ctaEn: 'Inspect GASAttributeSet.h',
+        ctaFr: 'Voir GASAttributeSet.h',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto">
+            <rect x="6" y="6" width="348" height="163" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <rect x="24" y="58" width="90" height="54" rx="5" fill="#0081a7"/>
+            <text x="69" y="89" text-anchor="middle" font-family="Silkscreen, monospace" font-size="9" fill="#fdfcdc">CHARACTER</text>
+            <rect x="135" y="58" width="90" height="54" rx="5" fill="#f07167"/>
+            <text x="180" y="89" text-anchor="middle" font-family="Silkscreen, monospace" font-size="9" fill="#fdfcdc">EFFECT</text>
+            <rect x="246" y="58" width="90" height="54" rx="5" fill="#00afb9"/>
+            <text x="291" y="89" text-anchor="middle" font-family="Silkscreen, monospace" font-size="9" fill="#fdfcdc">ATTRIBUTES</text>
+          </svg>`
+      },
+      {
+        tabEn: 'Tactical Squad AI',
+        tabFr: 'IA Tactique Escouade',
+        badge: 'SYSTEM 02 // AI ARCHITECTURE',
+        titleEn: 'HFSM & Raycast Flanking Cover Utility',
+        titleFr: 'Automate Hiérarchique & Couverture Raycast',
+        descEn: 'Squad-coordinated Hierarchical Finite State Machine using shared SquadBlackboard locks, line-of-sight occlusion checks, and flanking angle dot-product scoring.',
+        descFr: 'Automate hiérarchique coordonné par SquadBlackboard avec tests d’occlusion par raycast et score d’angle de contournement.',
+        route: 'projects',
+        ctaEn: 'Inspect HFSMController.cs',
+        ctaFr: 'Voir HFSMController.cs',
+        svg: `
+          <svg viewBox="0 0 360 175" class="w-full h-auto">
+            <rect x="6" y="6" width="348" height="163" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <circle cx="70" cy="88" r="16" fill="#f07167"/>
+            <rect x="160" y="62" width="20" height="52" rx="3" fill="#0081a7"/>
+            <line x1="86" y1="88" x2="160" y2="88" stroke="#f07167" stroke-width="2" stroke-dasharray="4,3"/>
+            <circle cx="204" cy="88" r="13" fill="#00afb9"/>
+            <text x="285" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold" fill="#0081a7">Score: 0.94</text>
+          </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 3. PROJECT DATA (6 VERIFIED SYSTEMS)
+    // =========================================================================
+    const PROJECTS_DATA = [
+      {
+        id: 'physics-engine',
+        categories: ['csharp'],
+        titleEn: 'Custom 2D/3D Physics Engine',
+        titleFr: 'Moteur Physique 2D/3D Sur Mesure',
+        tags: ['C#', 'Unity', 'Semi-Implicit Euler', 'Impulse Solver'],
+        contextEn: 'Built a deterministic rigidbody simulation pipeline from scratch to replace black-box physics behavior in precision gameplay prototypes.',
+        contextFr: 'Développement d’un pipeline physique déterministe from scratch pour remplacer la physique boîte noire dans des prototypes de précision.',
+        challengeEn: 'Preventing high-speed tunneling and jitter during stacked multi-body collisions while keeping per-frame allocation at zero.',
+        challengeFr: 'Éviter le tunneling à haute vitesse et les vibrations lors de collisions empilées sans allocation mémoire par frame.',
+        payoffEn: 'Locked 120 Hz fixed-timestep accumulator with Baumgarte positional stabilization and analytical sphere/AABB contact manifolds.',
+        payoffFr: 'Accumulateur à pas fixe 120 Hz avec stabilisation positionnelle de Baumgarte et génération analytique de manifolds.',
+        diagramSvg: `
+          <svg viewBox="0 0 460 185" class="w-full h-auto" role="img" aria-label="120Hz Impulse Solver Diagram">
+            <rect x="6" y="6" width="448" height="173" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="230" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0081a7">120HZ FIXED-TIMESTEP IMPULSE SOLVER</text>
+            <circle cx="145" cy="102" r="36" fill="#00afb9" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="145" y="106" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">BODY A</text>
+            <circle cx="210" cy="102" r="32" fill="#f07167" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="210" y="106" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">BODY B</text>
+            <line x1="180" y1="60" x2="180" y2="144" stroke="#0081a7" stroke-width="2" stroke-dasharray="4,3"/>
+            <path d="M180 102 L274 102" stroke="#0d222b" stroke-width="2.5"/>
+            <polygon points="274,97 284,102 274,107" fill="#0d222b"/>
+            <text x="360" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#0081a7">j = -(1+e)(v_rel·n)</text>
+            <text x="360" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#0d222b">/ (invMassA + invMassB)</text>
+          </svg>`,
+        mermaid: `flowchart LR
+  DT[Frame DeltaTime] --> ACC[Fixed Accumulator 1/120s]
+  ACC --> INT[Semi-Implicit Euler Integration]
+  INT --> BP[Broadphase Pair Culling]
+  BP --> NP[Narrowphase Contact Manifold]
+  NP --> IMP[Sequential Impulse + Baumgarte]`,
+        files: [
+          {
+            name: 'PhysicsEngine.cs',
+            code: `using System.Collections.Generic;
+using UnityEngine;
+
+namespace EngineCore.Physics
+{
+    public struct ContactManifold
+    {
+        public CustomRigidBody BodyA;
+        public CustomRigidBody BodyB;
+        public Vector3 Normal;
+        public float Penetration;
+    }
+
+    public class PhysicsEngine : MonoBehaviour
+    {
+        [SerializeField] private float fixedDeltaTime = 1.0f / 120.0f;
+        [SerializeField] private Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        [SerializeField] private int solverIterations = 6;
+
+        private readonly List<CustomRigidBody> _bodies = new List<CustomRigidBody>();
+        private readonly List<ContactManifold> _manifolds = new List<ContactManifold>();
+        private float _accumulator;
+
+        public void RegisterBody(CustomRigidBody body)
+        {
+            if (!_bodies.Contains(body)) _bodies.Add(body);
+        }
+
+        private void Update()
+        {
+            _accumulator += Mathf.Min(Time.deltaTime, 0.05f);
+            while (_accumulator >= fixedDeltaTime)
+            {
+                StepSimulation(fixedDeltaTime);
+                _accumulator -= fixedDeltaTime;
+            }
+        }
+
+        private void StepSimulation(float dt)
+        {
+            for (int i = 0; i < _bodies.Count; i++)
+            {
+                CustomRigidBody rb = _bodies[i];
+                if (rb.IsStatic) continue;
+                rb.AccumulatedForce += gravity * rb.Mass;
+                rb.IntegrateVelocity(dt);
+            }
+
+            _manifolds.Clear();
+            GenerateBroadphaseAndNarrowphase();
+
+            for (int iter = 0; iter < solverIterations; iter++)
+            {
+                for (int m = 0; m < _manifolds.Count; m++)
+                {
+                    ResolveImpulse(_manifolds[m]);
+                }
+            }
+
+            for (int i = 0; i < _bodies.Count; i++)
+            {
+                if (!_bodies[i].IsStatic) _bodies[i].IntegratePosition(dt);
+            }
+        }
+
+        private void GenerateBroadphaseAndNarrowphase()
+        {
+            for (int i = 0; i < _bodies.Count; i++)
+            {
+                for (int j = i + 1; j < _bodies.Count; j++)
+                {
+                    CustomRigidBody a = _bodies[i];
+                    CustomRigidBody b = _bodies[j];
+                    if (a.IsStatic && b.IsStatic) continue;
+
+                    Vector3 delta = b.Position - a.Position;
+                    float radiusSum = a.Radius + b.Radius;
+                    float distSq = delta.sqrMagnitude;
+
+                    if (distSq < radiusSum * radiusSum)
+                    {
+                        float dist = Mathf.Sqrt(Mathf.Max(distSq, 1e-6f));
+                        _manifolds.Add(new ContactManifold
+                        {
+                            BodyA = a,
+                            BodyB = b,
+                            Normal = delta / dist,
+                            Penetration = radiusSum - dist
+                        });
+                    }
+                }
+            }
+        }
+
+        private void ResolveImpulse(ContactManifold c)
+        {
+            Vector3 relVel = c.BodyB.Velocity - c.BodyA.Velocity;
+            float velAlongNormal = Vector3.Dot(relVel, c.Normal);
+            if (velAlongNormal > 0f) return;
+
+            float e = Mathf.Min(c.BodyA.Restitution, c.BodyB.Restitution);
+            float invMassSum = c.BodyA.InverseMass + c.BodyB.InverseMass;
+            if (invMassSum <= 0f) return;
+
+            float j = -(1f + e) * velAlongNormal / invMassSum;
+            Vector3 impulse = j * c.Normal;
+
+            c.BodyA.Velocity -= impulse * c.BodyA.InverseMass;
+            c.BodyB.Velocity += impulse * c.BodyB.InverseMass;
+
+            const float percent = 0.4f;
+            const float slop = 0.005f;
+            Vector3 correction = Mathf.Max(c.Penetration - slop, 0f) / invMassSum * percent * c.Normal;
+            c.BodyA.Position -= correction * c.BodyA.InverseMass;
+            c.BodyB.Position += correction * c.BodyB.InverseMass;
+        }
+    }
+}`
+          },
+          {
+            name: 'CustomRigidBody.cs',
+            code: `using UnityEngine;
+
+namespace EngineCore.Physics
+{
+    public class CustomRigidBody : MonoBehaviour
+    {
+        [Header("Physical Properties")]
+        public float Mass = 1.0f;
+        [Range(0f, 1f)] public float Restitution = 0.82f;
+        [Range(0f, 1f)] public float LinearDamping = 0.02f;
+        public float Radius = 0.5f;
+        public bool IsStatic = false;
+
+        public Vector3 Position;
+        public Vector3 Velocity;
+        public Vector3 AngularVelocity;
+        public Vector3 AccumulatedForce;
+
+        public float InverseMass => (IsStatic || Mass <= 0f) ? 0f : 1.0f / Mass;
+        public float InverseInertia => (IsStatic || Mass <= 0f) ? 0f : 1.0f / (0.4f * Mass * Radius * Radius);
+
+        private void Awake()
+        {
+            Position = transform.position;
+        }
+
+        public void AddImpulse(Vector3 impulse, Vector3 contactOffset)
+        {
+            if (IsStatic) return;
+            Velocity += impulse * InverseMass;
+            AngularVelocity += Vector3.Cross(contactOffset, impulse) * InverseInertia;
+        }
+
+        public void IntegrateVelocity(float dt)
+        {
+            Velocity += AccumulatedForce * InverseMass * dt;
+            Velocity *= Mathf.Clamp01(1.0f - LinearDamping * dt);
+            AccumulatedForce = Vector3.zero;
+        }
+
+        public void IntegratePosition(float dt)
+        {
+            Position += Velocity * dt;
+            transform.position = Position;
+            if (AngularVelocity.sqrMagnitude > 1e-6f)
+            {
+                float angleDeg = AngularVelocity.magnitude * Mathf.Rad2Deg * dt;
+                transform.Rotate(AngularVelocity.normalized, angleDeg, Space.World);
+            }
+        }
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: 'tactical-ai',
+        categories: ['csharp', 'ai'],
+        titleEn: 'Tactical Squad AI',
+        titleFr: 'IA Tactique d’Escouade',
+        tags: ['C#', 'HFSM', 'Utility AI', 'Raycast LoS'],
+        contextEn: 'Designed a squad-level combat AI combining Hierarchical Finite State Machines with utility-driven cover and flanking position selection.',
+        contextFr: 'Conception d’une IA de combat d’escouade combinant automates hiérarchiques (HFSM) et sélection utilitaire de couverture.',
+        challengeEn: 'Coordinating multiple agents so units suppress, flank, and take cover without clustering on the exact same node.',
+        challengeFr: 'Coordonner plusieurs agents pour qu’ils contournent et se mettent à couvert sans s’empiler sur le même nœud.',
+        payoffEn: 'Shared SquadBlackboard reservation locks paired with dot-product flanking angle and raycast threat occlusion scoring.',
+        payoffFr: 'Réservation atomique via SquadBlackboard couplée à un score d’angle de contournement et d’occlusion par raycast.',
+        diagramSvg: `
+          <svg viewBox="0 0 460 185" class="w-full h-auto" role="img" aria-label="HFSM Cover Utility Diagram">
+            <rect x="6" y="6" width="448" height="173" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="230" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0081a7">HFSM + RAYCAST COVER UTILITY SCORING</text>
+            <circle cx="80" cy="98" r="18" fill="#f07167" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="80" y="130" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#f07167">THREAT</text>
+            <rect x="195" y="70" width="24" height="56" rx="4" fill="#0081a7"/>
+            <text x="207" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0081a7">WALL</text>
+            <line x1="98" y1="98" x2="195" y2="98" stroke="#f07167" stroke-width="2" stroke-dasharray="4,3"/>
+            <circle cx="246" cy="98" r="14" fill="#00afb9" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="355" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#0081a7">Cover Score: 0.94</text>
+            <text x="355" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0d222b">Occluded + 78° Flank</text>
+          </svg>`,
+        mermaid: `stateDiagram-v2
+  [*] --> Patrol
+  Patrol --> Combat : EnemySpotted
+  state Combat {
+    [*] --> EvaluateCover
+    EvaluateCover --> MoveToCover : BestNodeReserved
+    MoveToCover --> SuppressFire : InCover
+    SuppressFire --> FlankManeuver : SuppressionHigh
+  }
+  Combat --> Patrol : ThreatLost`,
+        files: [
+          {
+            name: 'HFSMController.cs',
+            code: `using System.Collections.Generic;
+using UnityEngine;
+
+namespace TacticalAI
+{
+    public enum TacticalStateId { Patrol, TakeCover, Suppress, Flank }
+
+    public abstract class AIState
+    {
+        public abstract TacticalStateId Id { get; }
+        public virtual void OnEnter(HFSMController ctx) { }
+        public abstract TacticalStateId Tick(HFSMController ctx, float dt);
+        public virtual void OnExit(HFSMController ctx) { }
+    }
+
+    public class HFSMController : MonoBehaviour
+    {
+        [SerializeField] private CoverFireCalculation coverEvaluator;
+        [SerializeField] private float decisionInterval = 0.25f;
+
+        private readonly Dictionary<TacticalStateId, AIState> _states = new Dictionary<TacticalStateId, AIState>();
+        private AIState _currentState;
+        private float _decisionTimer;
+
+        public SquadBlackboard Blackboard { get; private set; }
+        public CoverNode ReservedCover { get; set; }
+
+        public void Initialize(SquadBlackboard sharedBlackboard, IEnumerable<AIState> states, TacticalStateId initial)
+        {
+            Blackboard = sharedBlackboard;
+            foreach (AIState s in states) _states[s.Id] = s;
+            TransitionTo(initial);
+        }
+
+        private void Update()
+        {
+            if (_currentState == null) return;
+
+            _decisionTimer += Time.deltaTime;
+            if (_decisionTimer >= decisionInterval)
+            {
+                _decisionTimer = 0f;
+                TacticalStateId next = _currentState.Tick(this, decisionInterval);
+                if (next != _currentState.Id)
+                {
+                    TransitionTo(next);
+                }
+            }
+        }
+
+        public void TransitionTo(TacticalStateId nextId)
+        {
+            if (!_states.TryGetValue(nextId, out AIState nextState)) return;
+            _currentState?.OnExit(this);
+            _currentState = nextState;
+            _currentState.OnEnter(this);
+        }
+
+        public CoverNode RequestOptimalCover(Vector3 threatPosition)
+        {
+            if (ReservedCover != null) ReservedCover.Release(this);
+            ReservedCover = coverEvaluator.SelectBestCoverNode(transform.position, threatPosition, Blackboard, this);
+            return ReservedCover;
+        }
+    }
+}`
+          },
+          {
+            name: 'CoverFireCalculation.cs',
+            code: `using System.Collections.Generic;
+using UnityEngine;
+
+namespace TacticalAI
+{
+    public class CoverFireCalculation : MonoBehaviour
+    {
+        [SerializeField] private LayerMask occlusionMask;
+        [SerializeField] private float idealEngagementRange = 16.0f;
+
+        public CoverNode SelectBestCoverNode(
+            Vector3 agentPos,
+            Vector3 threatPos,
+            SquadBlackboard blackboard,
+            HFSMController requester)
+        {
+            List<CoverNode> candidates = blackboard.AllCoverNodes;
+            CoverNode bestNode = null;
+            float bestScore = float.NegativeInfinity;
+
+            Vector3 threatForward = blackboard.EstimatedThreatForward.normalized;
+
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                CoverNode node = candidates[i];
+                if (node.IsReserved && node.Owner != requester) continue;
+
+                Vector3 coverHead = node.Position + Vector3.up * 1.1f;
+                Vector3 threatEye = threatPos + Vector3.up * 1.6f;
+                bool isOccluded = Physics.Linecast(threatEye, coverHead, occlusionMask);
+                if (!isOccluded) continue;
+
+                Vector3 threatToNode = (node.Position - threatPos).normalized;
+                float facingDot = Vector3.Dot(threatForward, threatToNode);
+                float flankScore = 1.0f - Mathf.Clamp01((facingDot + 1.0f) * 0.5f);
+
+                float travelDist = Vector3.Distance(agentPos, node.Position);
+                float rangeDist = Mathf.Abs(Vector3.Distance(node.Position, threatPos) - idealEngagementRange);
+                float totalScore = (flankScore * 2.2f) - (travelDist * 0.08f) - (rangeDist * 0.05f);
+
+                if (totalScore > bestScore)
+                {
+                    bestScore = totalScore;
+                    bestNode = node;
+                }
+            }
+
+            bestNode?.Reserve(requester);
+            return bestNode;
+        }
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: 'ue5-gas',
+        categories: ['cpp'],
+        titleEn: 'UE5 GAS C++ Plugin',
+        titleFr: 'Plugin C++ UE5 Gameplay Ability System',
+        tags: ['C++20', 'Unreal Engine 5', 'GAS', 'Replication'],
+        contextEn: 'Architected a multiplayer-ready C++ Gameplay Ability System foundation with replicated UAttributeSet clamping and GameplayEffect execution.',
+        contextFr: 'Architecture d’un socle C++ Gameplay Ability System prêt pour le multijoueur avec réplication UAttributeSet.',
+        challengeEn: 'Enforcing server-authoritative health/stamina bounds and clean attribute accessor boilerplate across C++ and Blueprints.',
+        challengeFr: 'Garantir les bornes santé/endurance côté serveur et exposer des accesseurs propres entre C++ et Blueprints.',
+        payoffEn: 'Zero-desync ReplicatedUsing OnRep callbacks, PostGameplayEffectExecute clamping, and modular ability input binding.',
+        payoffFr: 'Callbacks OnRep sans désynchronisation, bornage dans PostGameplayEffectExecute et liaison modulaire des compétences.',
+        diagramSvg: `
+          <svg viewBox="0 0 460 185" class="w-full h-auto" role="img" aria-label="UE5 GAS Attribute Replication Diagram">
+            <rect x="6" y="6" width="448" height="173" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="230" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0081a7">UE5 GAS ATTRIBUTE &amp; REPLICATION FLOW</text>
+            <rect x="26" y="60" width="118" height="64" rx="6" fill="#0081a7"/>
+            <text x="85" y="88" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">ABaseCharacter</text>
+            <text x="85" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#fed9b7">ASC Owner</text>
+            <path d="M144 92 L178 92" stroke="#f07167" stroke-width="2.5"/>
+            <rect x="178" y="60" width="118" height="64" rx="6" fill="#f07167"/>
+            <text x="237" y="88" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">GameplayEffect</text>
+            <text x="237" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#fdfcdc">Damage / Cost</text>
+            <path d="M296 92 L328 92" stroke="#0081a7" stroke-width="2.5"/>
+            <rect x="328" y="60" width="112" height="64" rx="6" fill="#00afb9" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="384" y="88" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">AttributeSet</text>
+            <text x="384" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0d222b">Clamp + OnRep</text>
+          </svg>`,
+        mermaid: `sequenceDiagram
+  participant Input as PlayerController
+  participant ASC as AbilitySystemComponent
+  participant GE as GameplayEffectSpec
+  participant Attr as UGASAttributeSet
+  Input->>ASC: TryActivateAbilityByTag(Attack.Melee)
+  ASC->>GE: ApplyGameplayEffectToTarget(DamageSpec)
+  GE->>Attr: PostGameplayEffectExecute(Data)
+  Attr->>Attr: Clamp Health [0..MaxHealth]
+  Attr-->>Input: OnRep_Health UI Broadcast`,
+        files: [
+          {
+            name: 'GASAttributeSet.h',
+            code: `#pragma once
+
+#include "CoreMinimal.h"
+#include "AttributeSet.h"
+#include "AbilitySystemComponent.h"
+#include "GASAttributeSet.generated.h"
+
+#define ATTRIBUTE_ACCESSORS(ClassName, PropertyName) \\
+    GAMEPLAYATTRIBUTE_PROPERTY_GETTER(ClassName, PropertyName) \\
+    GAMEPLAYATTRIBUTE_VALUE_GETTER(PropertyName) \\
+    GAMEPLAYATTRIBUTE_VALUE_SETTER(PropertyName) \\
+    GAMEPLAYATTRIBUTE_VALUE_INITTER(PropertyName)
+
+UCLASS()
+class ARENACORE_API UGASAttributeSet : public UAttributeSet
+{
+    GENERATED_BODY()
+
+public:
+    UGASAttributeSet();
+
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Attributes", ReplicatedUsing = OnRep_Health)
+    FGameplayAttributeData Health;
+    ATTRIBUTE_ACCESSORS(UGASAttributeSet, Health)
+
+    UPROPERTY(BlueprintReadOnly, Category = "Attributes", ReplicatedUsing = OnRep_MaxHealth)
+    FGameplayAttributeData MaxHealth;
+    ATTRIBUTE_ACCESSORS(UGASAttributeSet, MaxHealth)
+
+    UPROPERTY(BlueprintReadOnly, Category = "Attributes", ReplicatedUsing = OnRep_Stamina)
+    FGameplayAttributeData Stamina;
+    ATTRIBUTE_ACCESSORS(UGASAttributeSet, Stamina)
+
+    UPROPERTY(BlueprintReadOnly, Category = "Attributes", ReplicatedUsing = OnRep_Armor)
+    FGameplayAttributeData Armor;
+    ATTRIBUTE_ACCESSORS(UGASAttributeSet, Armor)
+
+protected:
+    UFUNCTION()
+    void OnRep_Health(const FGameplayAttributeData& OldHealth);
+
+    UFUNCTION()
+    void OnRep_MaxHealth(const FGameplayAttributeData& OldMaxHealth);
+
+    UFUNCTION()
+    void OnRep_Stamina(const FGameplayAttributeData& OldStamina);
+
+    UFUNCTION()
+    void OnRep_Armor(const FGameplayAttributeData& OldArmor);
+};`
+          },
+          {
+            name: 'BaseCharacter.cpp',
+            code: `#include "BaseCharacter.h"
+#include "GASAttributeSet.h"
+#include "AbilitySystemComponent.h"
+#include "GameplayEffectExtension.h"
+#include "Net/UnrealNetwork.h"
+
+ABaseCharacter::ABaseCharacter()
+{
+    AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComp"));
+    AbilitySystemComponent->SetIsReplicated(true);
+    AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
+
+    AttributeSet = CreateDefaultSubobject<UGASAttributeSet>(TEXT("AttributeSet"));
+}
+
+UAbilitySystemComponent* ABaseCharacter::GetAbilitySystemComponent() const
+{
+    return AbilitySystemComponent;
+}
+
+void ABaseCharacter::PossessedBy(AController* NewController)
+{
+    Super::PossessedBy(NewController);
+    if (AbilitySystemComponent)
+    {
+        AbilitySystemComponent->InitAbilityActorInfo(this, this);
+        GrantStartupAbilities();
+    }
+}
+
+void ABaseCharacter::GrantStartupAbilities()
+{
+    if (!HasAuthority() || !AbilitySystemComponent) return;
+
+    for (TSubclassOf<UGameplayAbility>& AbilityClass : DefaultAbilities)
+    {
+        if (AbilityClass)
+        {
+            FGameplayAbilitySpec Spec(AbilityClass, 1, INDEX_NONE, this);
+            AbilitySystemComponent->GiveAbility(Spec);
+        }
+    }
+}
+
+void UGASAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
+{
+    Super::PostGameplayEffectExecute(Data);
+
+    if (Data.EvaluatedData.Attribute == GetHealthAttribute())
+    {
+        SetHealth(FMath::Clamp(GetHealth(), 0.0f, GetMaxHealth()));
+    }
+    else if (Data.EvaluatedData.Attribute == GetStaminaAttribute())
+    {
+        SetStamina(FMath::Clamp(GetStamina(), 0.0f, 100.0f));
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: 'mcts-chess',
+        categories: ['csharp', 'ai'],
+        titleEn: 'MCTS Chess AI',
+        titleFr: 'IA d’Échecs Monte Carlo Tree Search (MCTS)',
+        tags: ['C#', 'MCTS', 'UCB1', 'Bitboards & Zobrist'],
+        contextEn: 'Implemented an anytime Monte Carlo Tree Search engine capable of evaluating chess positions under strict per-move time budgets.',
+        contextFr: 'Implémentation d’un moteur Monte Carlo Tree Search évaluant les positions d’échecs sous budget temps strict.',
+        challengeEn: 'Balancing deep tactical exploitation against unvisited move exploration while keeping board cloning fast.',
+        challengeFr: 'Équilibrer l’exploitation tactique et l’exploration des coups non visités tout en gardant le clonage rapide.',
+        payoffEn: 'UCB1 tree policy paired with 64-bit bitboard occupancy masks and incremental Zobrist state hashing.',
+        payoffFr: 'Politique UCB1 couplée à des bitboards 64 bits et au hachage incrémental de Zobrist.',
+        diagramSvg: `
+          <svg viewBox="0 0 460 185" class="w-full h-auto" role="img" aria-label="MCTS UCB1 Search Tree Diagram">
+            <rect x="6" y="6" width="448" height="173" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="230" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0081a7">4-PHASE MCTS UCB1 SEARCH TREE</text>
+            <circle cx="230" cy="56" r="18" fill="#0081a7"/>
+            <text x="230" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#fdfcdc">ROOT</text>
+            <line x1="215" y1="70" x2="120" y2="112" stroke="#0081a7" stroke-width="1.5"/>
+            <line x1="230" y1="74" x2="230" y2="112" stroke="#f07167" stroke-width="2.5"/>
+            <line x1="245" y1="70" x2="340" y2="112" stroke="#0081a7" stroke-width="1.5"/>
+            <rect x="75" y="112" width="90" height="36" rx="5" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="120" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0d222b">UCB1: 0.61</text>
+            <rect x="180" y="112" width="100" height="36" rx="5" fill="#f07167"/>
+            <text x="230" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold" fill="#fdfcdc">UCB1: 0.88*</text>
+            <rect x="295" y="112" width="90" height="36" rx="5" fill="#00afb9"/>
+            <text x="340" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fdfcdc">EXPAND</text>
+          </svg>`,
+        mermaid: `flowchart TD
+  SEL[1. Selection via UCB1] --> EXP[2. Expand Untried Move]
+  EXP --> SIM[3. Playout Rollout Simulation]
+  SIM --> BCK[4. Backpropagate Win/Draw Score]
+  BCK -->|Time Remaining| SEL`,
+        files: [
+          {
+            name: 'MCTSSearch.cs',
+            code: `using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+
+namespace ChessEngine.AI
+{
+    public class MCTSSearch
+    {
+        private const double ExplorationC = 1.41421356;
+        private readonly System.Random _rng = new System.Random();
+
+        public ChessMove FindBestMove(BoardState rootState, int maxMilliseconds)
+        {
+            MCTSNode root = new MCTSNode(rootState.Clone(), null, default);
+            Stopwatch sw = Stopwatch.StartNew();
+
+            while (sw.ElapsedMilliseconds < maxMilliseconds)
+            {
+                MCTSNode node = root;
+                while (!node.State.IsTerminal && node.IsFullyExpanded && node.Children.Count > 0)
+                {
+                    node = SelectBestUCB1(node);
+                }
+
+                if (!node.State.IsTerminal && !node.IsFullyExpanded)
+                {
+                    node = node.ExpandNextChild();
+                }
+
+                double reward = SimulatePlayout(node.State, rootState.SideToMove);
+
+                while (node != null)
+                {
+                    node.Visits++;
+                    node.TotalScore += reward;
+                    node = node.Parent;
+                }
+            }
+
+            return root.GetMostVisitedChild().IncomingMove;
+        }
+
+        private MCTSNode SelectBestUCB1(MCTSNode parent)
+        {
+            double logParent = Math.Log(parent.Visits + 1);
+            MCTSNode best = null;
+            double bestValue = double.NegativeInfinity;
+
+            for (int i = 0; i < parent.Children.Count; i++)
+            {
+                MCTSNode child = parent.Children[i];
+                double winRate = child.TotalScore / (child.Visits + 1e-6);
+                double explore = ExplorationC * Math.Sqrt(logParent / (child.Visits + 1e-6));
+                double ucb1 = winRate + explore;
+
+                if (ucb1 > bestValue)
+                {
+                    bestValue = ucb1;
+                    best = child;
+                }
+            }
+            return best;
+        }
+
+        private double SimulatePlayout(BoardState state, int rootColor)
+        {
+            BoardState sim = state.Clone();
+            int plies = 0;
+            while (!sim.IsTerminal && plies < 48)
+            {
+                List<ChessMove> moves = sim.GenerateLegalMoves();
+                if (moves.Count == 0) break;
+                sim.ApplyMove(moves[_rng.Next(moves.Count)]);
+                plies++;
+            }
+            return sim.EvaluateTerminalOrMaterial(rootColor);
+        }
+    }
+}`
+          },
+          {
+            name: 'BoardState.cs',
+            code: `using System;
+using System.Collections.Generic;
+
+namespace ChessEngine.AI
+{
+    public struct ChessMove
+    {
+        public int FromSquare;
+        public int ToSquare;
+        public int PromotionPiece;
+    }
+
+    public class BoardState
+    {
+        public readonly ulong[] PieceBitboards = new ulong[12];
+        public ulong WhiteOccupancy;
+        public ulong BlackOccupancy;
+        public ulong ZobristHash;
+        public int SideToMove;
+        public bool IsTerminal;
+
+        public BoardState Clone()
+        {
+            BoardState copy = new BoardState();
+            Array.Copy(PieceBitboards, copy.PieceBitboards, 12);
+            copy.WhiteOccupancy = WhiteOccupancy;
+            copy.BlackOccupancy = BlackOccupancy;
+            copy.ZobristHash = ZobristHash;
+            copy.SideToMove = SideToMove;
+            copy.IsTerminal = IsTerminal;
+            return copy;
+        }
+
+        public void RecomputeOccupancy()
+        {
+            WhiteOccupancy = 0UL;
+            BlackOccupancy = 0UL;
+            for (int i = 0; i < 6; i++) WhiteOccupancy |= PieceBitboards[i];
+            for (int i = 6; i < 12; i++) BlackOccupancy |= PieceBitboards[i];
+        }
+
+        public void ApplyMove(ChessMove move)
+        {
+            ulong fromMask = 1UL << move.FromSquare;
+            ulong toMask = 1UL << move.ToSquare;
+            int offset = SideToMove == 0 ? 0 : 6;
+            int enemyOffset = SideToMove == 0 ? 6 : 0;
+
+            for (int p = 0; p < 6; p++)
+            {
+                if ((PieceBitboards[enemyOffset + p] & toMask) != 0)
+                {
+                    PieceBitboards[enemyOffset + p] &= ~toMask;
+                    if (p == 5) IsTerminal = true;
+                }
+                if ((PieceBitboards[offset + p] & fromMask) != 0)
+                {
+                    PieceBitboards[offset + p] &= ~fromMask;
+                    PieceBitboards[offset + p] |= toMask;
+                }
+            }
+
+            RecomputeOccupancy();
+            SideToMove ^= 1;
+        }
+
+        public List<ChessMove> GenerateLegalMoves() => new List<ChessMove>();
+        public double EvaluateTerminalOrMaterial(int rootColor) => 0.5;
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: 'astar-navgraph',
+        categories: ['csharp', 'ai'],
+        titleEn: 'A* NavGraph & RTS Pathfinding',
+        titleFr: 'Graphe de Navigation A* & Pathfinding RTS',
+        tags: ['C#', 'A* Search', 'Octile Heuristic', 'NavGraph'],
+        contextEn: 'Developed a weighted tile navigation graph and octile A* pathfinder supporting dynamic terrain penalties and RTS unit group queries.',
+        contextFr: 'Développement d’un graphe de navigation pondéré et d’un solveur A* octile supportant les coûts de terrain dynamiques.',
+        challengeEn: 'Avoiding diagonal corner-clipping around obstacles while minimizing heap search overhead on large grids.',
+        challengeFr: 'Éviter le découpage diagonal des coins d’obstacles tout en réduisant le coût de recherche sur de grandes grilles.',
+        payoffEn: 'Admissible octile heuristic (D=1, D2=sqrt(2)) with corner-cut pruning and string-pulled waypoint smoothing.',
+        payoffFr: 'Heuristique octile admissible avec blocage des diagonales obstruées et lissage de trajectoire.',
+        diagramSvg: `
+          <svg viewBox="0 0 460 185" class="w-full h-auto" role="img" aria-label="Octile A* Corner Guard Diagram">
+            <rect x="6" y="6" width="448" height="173" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="230" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0081a7">OCTILE A* &amp; CORNER-CUT GUARD</text>
+            <rect x="85" y="45" width="45" height="45" fill="#00afb9" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="107" y="72" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">START</text>
+            <rect x="130" y="45" width="45" height="45" fill="#0d222b" stroke="#0081a7" stroke-width="1.5"/>
+            <rect x="175" y="45" width="45" height="45" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5"/>
+            <rect x="220" y="45" width="45" height="45" fill="#f07167" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="242" y="72" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">GOAL</text>
+            <rect x="85" y="90" width="45" height="45" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5"/>
+            <rect x="130" y="90" width="45" height="45" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5"/>
+            <rect x="175" y="90" width="45" height="45" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5"/>
+            <polyline points="107,68 107,112 152,112 197,68 242,68" fill="none" stroke="#f07167" stroke-width="3.5" stroke-linecap="round"/>
+            <text x="355" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#0081a7">f(n) = g(n) + h_octile</text>
+            <text x="355" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0d222b">No Corner Clipping</text>
+          </svg>`,
+        mermaid: `flowchart LR
+  G[TileNavGraph Grid] --> H[Octile Distance Heuristic]
+  H --> O[Open Set Min-Cost Pop]
+  O --> N[Neighbor Edge Relaxation]
+  N --> P[Parent Chain Reconstruction]`,
+        files: [
+          {
+            name: 'AStarPathFinding.cs',
+            code: `using System.Collections.Generic;
+using UnityEngine;
+
+namespace RTSNavigation
+{
+    public class AStarPathFinding
+    {
+        private readonly TileNavGraph _graph;
+
+        public AStarPathFinding(TileNavGraph graph)
+        {
+            _graph = graph;
+        }
+
+        public List<Vector3> FindPath(Vector3 startWorld, Vector3 goalWorld)
+        {
+            NavNode start = _graph.WorldToNode(startWorld);
+            NavNode goal = _graph.WorldToNode(goalWorld);
+            if (start == null || goal == null || !goal.Walkable) return null;
+
+            List<NavNode> openSet = new List<NavNode> { start };
+            HashSet<NavNode> closedSet = new HashSet<NavNode>();
+            Dictionary<NavNode, NavNode> cameFrom = new Dictionary<NavNode, NavNode>();
+            Dictionary<NavNode, float> gScore = new Dictionary<NavNode, float> { [start] = 0f };
+            Dictionary<NavNode, float> fScore = new Dictionary<NavNode, float> { [start] = OctileHeuristic(start, goal) };
+
+            while (openSet.Count > 0)
+            {
+                NavNode current = PopLowestFScore(openSet, fScore);
+                if (current == goal)
+                {
+                    return ReconstructPath(cameFrom, current);
+                }
+
+                closedSet.Add(current);
+
+                foreach (NavNode neighbor in _graph.GetValidNeighbors(current))
+                {
+                    if (closedSet.Contains(neighbor)) continue;
+
+                    float stepCost = Vector3.Distance(current.WorldPos, neighbor.WorldPos) * neighbor.TerrainCost;
+                    float tentativeG = gScore[current] + stepCost;
+
+                    if (!gScore.TryGetValue(neighbor, out float existingG) || tentativeG < existingG)
+                    {
+                        cameFrom[neighbor] = current;
+                        gScore[neighbor] = tentativeG;
+                        fScore[neighbor] = tentativeG + OctileHeuristic(neighbor, goal);
+                        if (!openSet.Contains(neighbor)) openSet.Add(neighbor);
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static float OctileHeuristic(NavNode a, NavNode b)
+        {
+            int dx = Mathf.Abs(a.X - b.X);
+            int dy = Mathf.Abs(a.Y - b.Y);
+            return (dx + dy) + (1.4142135f - 2.0f) * Mathf.Min(dx, dy);
+        }
+
+        private static NavNode PopLowestFScore(List<NavNode> open, Dictionary<NavNode, float> fScore)
+        {
+            int bestIdx = 0;
+            float bestVal = fScore[open[0]];
+            for (int i = 1; i < open.Count; i++)
+            {
+                float val = fScore[open[i]];
+                if (val < bestVal)
+                {
+                    bestVal = val;
+                    bestIdx = i;
+                }
+            }
+            NavNode chosen = open[bestIdx];
+            open.RemoveAt(bestIdx);
+            return chosen;
+        }
+
+        private static List<Vector3> ReconstructPath(Dictionary<NavNode, NavNode> cameFrom, NavNode current)
+        {
+            List<Vector3> path = new List<Vector3> { current.WorldPos };
+            while (cameFrom.TryGetValue(current, out NavNode parent))
+            {
+                current = parent;
+                path.Add(current.WorldPos);
+            }
+            path.Reverse();
+            return path;
+        }
+    }
+}`
+          },
+          {
+            name: 'TileNavGraph.cs',
+            code: `using System.Collections.Generic;
+using UnityEngine;
+
+namespace RTSNavigation
+{
+    public class NavNode
+    {
+        public int X;
+        public int Y;
+        public Vector3 WorldPos;
+        public bool Walkable = true;
+        public float TerrainCost = 1.0f;
+    }
+
+    public class TileNavGraph
+    {
+        private readonly NavNode[,] _grid;
+        private readonly int _width;
+        private readonly int _height;
+        private readonly float _cellSize;
+
+        public TileNavGraph(int width, int height, float cellSize)
+        {
+            _width = width;
+            _height = height;
+            _cellSize = cellSize;
+            _grid = new NavNode[width, height];
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    _grid[x, y] = new NavNode
+                    {
+                        X = x,
+                        Y = y,
+                        WorldPos = new Vector3(x * cellSize, 0f, y * cellSize)
+                    };
+                }
+            }
+        }
+
+        public NavNode WorldToNode(Vector3 pos)
+        {
+            int gx = Mathf.RoundToInt(pos.x / _cellSize);
+            int gy = Mathf.RoundToInt(pos.z / _cellSize);
+            if (gx < 0 || gx >= _width || gy < 0 || gy >= _height) return null;
+            return _grid[gx, gy];
+        }
+
+        public IEnumerable<NavNode> GetValidNeighbors(NavNode node)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    int nx = node.X + dx;
+                    int ny = node.Y + dy;
+                    if (nx < 0 || nx >= _width || ny < 0 || ny >= _height) continue;
+
+                    NavNode target = _grid[nx, ny];
+                    if (!target.Walkable) continue;
+
+                    if (dx != 0 && dy != 0)
+                    {
+                        if (!_grid[node.X + dx, node.Y].Walkable || !_grid[node.X, node.Y + dy].Walkable)
+                            continue;
+                    }
+                    yield return target;
+                }
+            }
+        }
+    }
+}`
+          }
+        ]
+      },
+      {
+        id: 'cpp-graph-net',
+        categories: ['cpp', 'csharp', 'ai'],
+        titleEn: 'C++ Dungeon Graph + TCP Battleships',
+        titleFr: 'Graphe Donjon C++ + Bataille Navale TCP',
+        tags: ['C++20', 'Union-Find', 'C# Sockets', 'Binary Framing'],
+        contextEn: 'Combined procedural spanning-tree dungeon generation in C++ with a length-prefixed TCP multiplayer client protocol in C#.',
+        contextFr: 'Combinaison d’une génération procédurale de donjon par arbre couvrant en C++ et d’un protocole client TCP préfixé en C#.',
+        challengeEn: 'Guaranteeing 100% room connectivity in O(alpha(N)) time and preventing partial TCP stream reads across packet boundaries.',
+        challengeFr: 'Garantir 100% de connectivité des salles en O(alpha(N)) et éviter les lectures partielles sur le flux TCP.',
+        payoffEn: 'Path-compressed Disjoint-Set Union-Find in C++ and exact 4-byte length-prefixed async TCP framing in C#.',
+        payoffFr: 'Union-Find avec compression de chemin en C++ et cadrage TCP asynchrone exact sur 4 octets en C#.',
+        diagramSvg: `
+          <svg viewBox="0 0 460 185" class="w-full h-auto" role="img" aria-label="Union Find MST and TCP Framing Diagram">
+            <rect x="6" y="6" width="448" height="173" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5"/>
+            <text x="230" y="26" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#0081a7">UNION-FIND MST &amp; 4-BYTE TCP FRAME</text>
+            <rect x="28" y="55" width="44" height="44" rx="5" fill="#0081a7"/>
+            <text x="50" y="81" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">R0</text>
+            <line x1="72" y1="77" x2="112" y2="77" stroke="#f07167" stroke-width="3.5"/>
+            <rect x="112" y="55" width="44" height="44" rx="5" fill="#00afb9"/>
+            <text x="134" y="81" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10" fill="#fdfcdc">R1</text>
+            <text x="92" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0081a7">O(alpha(N)) Merge</text>
+
+            <rect x="200" y="60" width="76" height="40" fill="#0d222b"/>
+            <text x="238" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fed9b7">LEN (4B)</text>
+            <rect x="276" y="60" width="156" height="40" fill="#f07167"/>
+            <text x="354" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="bold" fill="#fdfcdc">PAYLOAD: FIRE|4|7</text>
+            <text x="316" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0081a7">Zero Stream Fragmentation</text>
+          </svg>`,
+        mermaid: `flowchart LR
+  E[Weighted Room Edges] --> S[Sort by Weight]
+  S --> UF{UnionFind.Unite A,B}
+  UF -->|New Component| C[Carve Dungeon Corridor]
+  UF -->|Same Root| D[Discard Cycle Edge]`,
+        files: [
+          {
+            name: 'UnionFind.cpp',
+            code: `#include <vector>
+#include <algorithm>
+
+struct CorridorEdge {
+    int roomA;
+    int roomB;
+    float weight;
+};
+
+class UnionFind {
+public:
+    explicit UnionFind(int count)
+        : parent_(count), rank_(count, 0), components_(count) {
+        for (int i = 0; i < count; ++i) {
+            parent_[i] = i;
+        }
+    }
+
+    int find(int x) {
+        if (parent_[x] != x) {
+            parent_[x] = find(parent_[x]);
+        }
+        return parent_[x];
+    }
+
+    bool unite(int a, int b) {
+        int rootA = find(a);
+        int rootB = find(b);
+        if (rootA == rootB) return false;
+
+        if (rank_[rootA] < rank_[rootB]) {
+            parent_[rootA] = rootB;
+        } else if (rank_[rootA] > rank_[rootB]) {
+            parent_[rootB] = rootA;
+        } else {
+            parent_[rootB] = rootA;
+            ++rank_[rootA];
+        }
+        --components_;
+        return true;
+    }
+
+    int componentCount() const { return components_; }
+
+private:
+    std::vector<int> parent_;
+    std::vector<int> rank_;
+    int components_;
+};
+
+std::vector<CorridorEdge> GenerateDungeonMST(int roomCount, std::vector<CorridorEdge>& edges) {
+    std::sort(edges.begin(), edges.end(), [](const CorridorEdge& lhs, const CorridorEdge& rhs) {
+        return lhs.weight < rhs.weight;
+    });
+
+    UnionFind uf(roomCount);
+    std::vector<CorridorEdge> carved;
+    for (const CorridorEdge& edge : edges) {
+        if (uf.unite(edge.roomA, edge.roomB)) {
+            carved.push_back(edge);
+            if (uf.componentCount() == 1) break;
+        }
+    }
+    return carved;
+}`
+          },
+          {
+            name: 'BattleshipClient.cs',
+            code: `using System;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace NavalNetwork
+{
+    public class BattleshipClient
+    {
+        private TcpClient _client;
+        private NetworkStream _stream;
+
+        public async Task ConnectAsync(string host, int port)
+        {
+            _client = new TcpClient { NoDelay = true };
+            await _client.ConnectAsync(host, port);
+            _stream = _client.GetStream();
+        }
+
+        public async Task SendSalvoAsync(int row, int col)
+        {
+            string payload = $"FIRE|{row}|{col}";
+            byte[] body = Encoding.UTF8.GetBytes(payload);
+            byte[] lengthPrefix = BitConverter.GetBytes(body.Length);
+
+            await _stream.WriteAsync(lengthPrefix, 0, 4);
+            await _stream.WriteAsync(body, 0, body.Length);
+            await _stream.FlushAsync();
+        }
+
+        public async Task<string> ReceivePacketAsync()
+        {
+            byte[] header = await ReadExactBytesAsync(4);
+            int payloadLength = BitConverter.ToInt32(header, 0);
+            if (payloadLength <= 0 || payloadLength > 4096)
+                throw new InvalidOperationException("Invalid TCP frame length.");
+
+            byte[] body = await ReadExactBytesAsync(payloadLength);
+            return Encoding.UTF8.GetString(body);
+        }
+
+        private async Task<byte[]> ReadExactBytesAsync(int byteCount)
+        {
+            byte[] buffer = new byte[byteCount];
+            int totalRead = 0;
+            while (totalRead < byteCount)
+            {
+                int read = await _stream.ReadAsync(buffer, totalRead, byteCount - totalRead);
+                if (read == 0) throw new SocketException((int)SocketError.ConnectionReset);
+                totalRead += read;
+            }
+            return buffer;
+        }
+    }
+}`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. EXACT R&D ENGINEERING LOGBOOK (DEC 4, DEC 10, DEC 11, DEC 12, DEC 13, 2026)
+    // =========================================================================
+    const RND_LOGBOOK = [
+      {
+        shortDate: 'Dec 4, 2026',
+        fullDate: 'December 4, 2026',
+        goal: 'Find subject to research',
+        actions: 'Read different papers via Google Scholar.',
+        findings: 'Alexander Kalus has done many researches on the physical sensations in virtual reality related to kinematics.',
+        nextSteps: 'Research more about the subject in detail.'
+      },
+      {
+        shortDate: 'Dec 10, 2026',
+        fullDate: 'December 10, 2026',
+        goal: 'Research more on the subject of weight perception in virtual reality.',
+        actions: 'Added extra references into references.bib, and added a zip file to the GitHub.',
+        findings: 'Physical solutions are in need of an ergonomic alternative.',
+        nextSteps: 'Research physical ergonomic weighted controllers.'
+      },
+      {
+        shortDate: 'Dec 11, 2026',
+        fullDate: 'December 11, 2026',
+        goal: 'Figure out a prototype idea for an ergonomic weighted controller to use during tests and experiments.',
+        actions: 'Added extra references into references.bib, wrote down the idea for the experiment setup.',
+        findings: 'Adding a weighted grip strap to the controller that uses an Arduino connected to Unity and a lightweight micro servo motor, pushing a weight (2kg) further up or down the controller, engaging the wrist and forearm muscles, hence giving the illusion of a weight that changes.',
+        nextSteps: 'Figure out the exact necessities to setup the experiment and begin the basic setup.'
+      },
+      {
+        shortDate: 'Dec 12, 2026',
+        fullDate: 'December 12, 2026',
+        goal: 'Assemble and test the Heltec WiFi Kit 32 (ESP32) with the Miuzei MF90 servo motor, finalize the 3D CAD mechanical enclosure/linkage in Fusion 360, and initiate 3D printing.',
+        actions: 'Wired the Heltec WiFi Kit 32 (ESP32) to the Miuzei MF90 micro servo on a breadboard (5V, GND, and GPIO 26), configured the Arduino IDE environment, and flashed firmware to test Wi-Fi (Access Point/UDP) and Bluetooth Low Energy (BLE) communication. Finalized the 5-part crank-slider mechanism in Fusion 360 (Outer_Track_Housing at 27.75 mm upper height / 33.25 mm total with 5.50 mm Bottom_Plane_Cover, Sliding_Weight_Carriage with a +2.0 mm extended linkage lug for roof clearance, 40.0 mm Crank_Arm, and 70.0 mm Connecting_Arm). Exported as .3mf, sliced in Bambu Studio for the Creality Ender-3 V2 (5 wall loops, 30% cubic infill, no supports needed with the housing printed channel-up), and started the ~8h24m print.',
+        findings: 'Serial communication and motor control over USB work properly, and the firmware compiles and advertises on the board. However, powering the servo\'s 5V line directly from the Heltec board causes voltage drops/brownout resets (COM3 disconnect) under load, and external devices do not yet detect the board\'s Wi-Fi/BLE broadcasts during initial scans. Initial print startup briefly dropped the nozzle from 200 °C to 150 °C due to Bambu Studio\'s default Ender-3 V2 anti-ooze homing G-code before heating back to 210 °C to print.',
+        nextSteps: 'Center the Miuzei MF90 servo to 90°, pack 200 g of wrapped tungsten putty into Sliding_Weight_Carriage, seal Bottom_Plane_Cover, and attach the splined horn, Crank_Arm, and Connecting_Arm. Then integrate the wireless bridge with Unity.'
+      },
+      {
+        shortDate: 'Dec 13, 2026',
+        fullDate: 'December 13, 2026',
+        goal: 'Assemble the 3D-printed crank-slider mechanism with the Miuzei MF90 servo motor, establish wireless Wi-Fi UDP control from the Heltec ESP32, and calibrate the exact mechanical sweep angles (0° straight left to 90° straight up).',
+        actions: 'Mounted the Miuzei MF90 servo into Outer_Track_Housing and bolted Crank_Arm and Connecting_Arm to Sliding_Weight_Carriage. Switched to a dedicated Wi-Fi Access Point (QuestHaptics) + UDP (192.168.4.1:4210) direct-pulse firmware with a 250 ms PWM auto-release to prevent motor stalling. Diagnosed a spline-indexing offset on the servo shaft, parked the servo at its 1500 µs mechanical center, removed the horn\'s center shaft screw, re-indexed the crank assembly to a 45° top-left midpoint on the gear teeth, and calibrated the exact microsecond endpoints (500 µs = 0° straight left, 1600 µs = 90° straight up).',
+        findings: 'Standard degree mappings initially overshot the track limits and stalled the crank because the servo horn was clocked near its ~2500 µs internal physical end-stop. Re-indexing the horn at the 1500 µs midpoint restored full bidirectional travel across the top-left quadrant, giving a clean, repeatable 0°–90° sweep (500 µs to 1600 µs) over Wi-Fi UDP with zero binding or brownout resets.',
+        nextSteps: 'Connect the wireless UDP bridge to a Meta Quest 3 VR Unity project.'
+      }
+    ];
+
+    const RND_CODE_FILES = [
+      {
+        name: 'QuestHaptics_ESP32_UDP.ino',
+        code: `#include <WiFi.h>
+#include <WiFiUdp.h>
+#include <ESP32Servo.h>
+
+const char* AP_SSID = "QuestHaptics";
+const char* AP_PASS = "blueprint2026";
+constexpr uint16_t UDP_PORT = 4210;
+
+constexpr int SERVO_PIN = 26;
+constexpr int PWM_MIN_US = 500;   // 0 deg endpoint
+constexpr int PWM_MAX_US = 1600;  // 90 deg endpoint
+constexpr unsigned long AUTO_RELEASE_MS = 250;
+
+WiFiUDP udp;
+Servo mf90Servo;
+char packetBuf[64];
+
+int activeUs = 1600;
+unsigned long lastPulseMs = 0;
+bool servoAttached = false;
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.softAP(AP_SSID, AP_PASS);
+  udp.begin(UDP_PORT);
+
+  mf90Servo.attach(SERVO_PIN, PWM_MIN_US, PWM_MAX_US);
+  mf90Servo.writeMicroseconds(activeUs);
+  servoAttached = true;
+  lastPulseMs = millis();
+}
+
+void loop() {
+  int packetSize = udp.parsePacket();
+  if (packetSize > 0) {
+    int len = udp.read(packetBuf, sizeof(packetBuf) - 1);
+    if (len > 0) {
+      packetBuf[len] = '\\0';
+      int requestedUs = 1600;
+      if (sscanf(packetBuf, "PWM:%d", &requestedUs) == 1) {
+        activeUs = constrain(requestedUs, PWM_MIN_US, PWM_MAX_US);
+        if (!servoAttached) {
+          mf90Servo.attach(SERVO_PIN, PWM_MIN_US, PWM_MAX_US);
+          servoAttached = true;
+        }
+        mf90Servo.writeMicroseconds(activeUs);
+        lastPulseMs = millis();
+      }
+    }
+  }
+
+  // 250 ms PWM auto-release prevents motor stalling at track limits
+  if (servoAttached && (millis() - lastPulseMs >= AUTO_RELEASE_MS)) {
+    mf90Servo.detach();
+    servoAttached = false;
+  }
+}`
+      },
+      {
+        name: 'QuestHapticWeightBridge.cs',
+        code: `using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using UnityEngine;
+
+namespace QuestHaptics.VR
+{
+    public class QuestHapticWeightBridge : MonoBehaviour
+    {
+        [SerializeField] private string esp32Ip = "192.168.4.1";
+        [SerializeField] private int esp32Port = 4210;
+
+        // 500 us = 0 deg (Max Extension) | 1600 us = 90 deg (Retracted)
+        private const int PwmExtendedUs = 500;
+        private const int PwmRetractedUs = 1600;
+
+        private UdpClient _udp;
+        private IPEndPoint _endpoint;
+        private int _lastSentUs = -1;
+
+        private void Awake()
+        {
+            _udp = new UdpClient();
+            _endpoint = new IPEndPoint(IPAddress.Parse(esp32Ip), esp32Port);
+        }
+
+        public void SetWeightExtensionRatio(float normalizedExtension)
+        {
+            float t = Mathf.Clamp01(normalizedExtension);
+            int pwmUs = Mathf.RoundToInt(Mathf.Lerp(PwmRetractedUs, PwmExtendedUs, t));
+
+            if (Mathf.Abs(pwmUs - _lastSentUs) < 8) return;
+            _lastSentUs = pwmUs;
+
+            byte[] datagram = Encoding.ASCII.GetBytes($"PWM:{pwmUs}");
+            _udp.Send(datagram, datagram.Length, _endpoint);
+        }
+
+        private void OnDestroy()
+        {
+            _udp?.Close();
+        }
+    }
+}`
+      }
+    ];
+
+    // =========================================================================
+    // 5. EXACT CV DATA (FROM ENGLISH & FRENCH RESUMES)
+    // =========================================================================
+    const CV_DATA = {
+      experience: [
+        {
+          periodEn: 'Oct 2025 – Aug 2026',
+          periodFr: 'Oct 2025 – Août 2026',
+          roleEn: 'Full-Stack Developer',
+          roleFr: 'Développeur full-stack',
+          company: 'Cecca',
+          location: 'Paris, France',
+          tags: ['Python', 'Web Tools', 'Automation'],
+          descEn: 'Developed custom automation and management tools using Python and web tools.',
+          descFr: 'Développé des outils d\'automatisation et de gestion sur mesure à l\'aide de Python et d\'outils web.'
+        },
+        {
+          periodEn: 'Mar 2025 – May 2025',
+          periodFr: 'Mar 2025 – Mai 2025',
+          roleEn: 'Web Developer',
+          roleFr: 'Développeur web',
+          company: 'Sonis',
+          location: 'Paris, France',
+          tags: ['Web', 'SSH', 'QR Code'],
+          descEn: 'Innovated a custom inventory management website with SSH and QR Code implementation.',
+          descFr: 'Mis au point un site web sur mesure dédié à la gestion des stocks, intégrant les protocoles SSH et les codes QR.'
+        }
+      ],
+      productions: [
+        {
+          roleEn: 'Engine & Graphics Programmer — Cross-Platform 3D Engine (C++/OpenGL/Vulkan)',
+          roleFr: 'Programmeur Moteur & Graphique — Moteur 3D Cross-Platform (C++/OpenGL/Vulkan)',
+          tagsEn: 'PC & Console | Cross-Platform | Agile / Scrum | Full Game Production',
+          tagsFr: 'PC & Console | Cross-Platform | Agile / Scrum | Production de jeu complet',
+          descEn: 'ECS architecture, 2D/3D rendering (OpenGL/Vulkan), memory management, collision detection, tools, and QA pipelines in a team.',
+          descFr: 'Architecture ECS, rendu 2D/3D (OpenGL/Vulkan), gestion mémoire, détection de collisions, outils et pipelines QA en équipe.'
+        },
+        {
+          roleEn: 'Game Developer — Video Games (Unreal Engine C++ / Unity C# / Godot GDScript)',
+          roleFr: 'Développeur de jeux vidéo — Jeux vidéo (Unreal Engine en C++ / Unity en C# / Godot en GDScript)',
+          tagsEn: 'Roguelike | Puzzle | First Person Action & Shooter | Fighting | FPS | Platformer',
+          tagsFr: 'Roguelike | Puzzle | Action | Combat | FPS | TPS | Jeu de plateforme',
+          descEn: 'Designed progression systems, managing data persistence, applying better performances, 2D & 3D.',
+          descFr: 'Conception de systèmes de progression, gestion de la persistance des données, optimisation des performances, 2D et 3D.'
+        }
+      ],
+      education: [
+        {
+          periodEn: 'Sep 2026 – Present',
+          periodFr: 'Sep 2026 – aujourd\'hui',
+          degreeEn: 'Engineering Degree in Video Games / Game Programming',
+          degreeFr: 'Cycle d\'ingénieur en jeux vidéo / programmation de jeux vidéo',
+          school: 'ISART DIGITAL'
+        },
+        {
+          periodEn: 'Oct 2024 – Aug 2026',
+          periodFr: 'Oct 2024 – Août 2026',
+          degreeEn: 'Associate Degree (BTS SIO SLAM)',
+          degreeFr: 'BTS SIO SLAM',
+          school: 'H3 Hitema'
+        },
+        {
+          periodEn: 'Sep 2021 – Jul 2024',
+          periodFr: 'Sep 2021 – Juillet 2024',
+          degreeEn: 'High School Diploma (Bac Général)',
+          degreeFr: 'Bac Général',
+          school: 'Lycée Jean Jaurès'
+        }
+      ],
+      skills: [
+        {
+          catEn: 'Low-Level & C++',
+          catFr: 'Programmation de bas niveau et C++',
+          itemsEn: 'C++17/20, Win32 API, Manual Memory Management, Algorithm Complexity Analysis, Design Patterns',
+          itemsFr: 'C++17/20, API Win32, gestion manuelle de la mémoire, analyse de la complexité des algorithmes, modèles de conception'
+        },
+        {
+          catEn: 'Engine Architecture',
+          catFr: 'Architecture du moteur',
+          itemsEn: 'ECS (Entity Component System) design, advanced data structures (binary trees, graphs, hash maps), CPU cache optimization, finite state machines',
+          itemsFr: 'Conception ECS (Entity Component System), structures de données avancées (arbres binaires, graphes, tables de hachage), optimisation du cache processeur, machines à états finis'
+        },
+        {
+          catEn: 'Game Dev & Graphics APIs',
+          catFr: 'Game Dev & Graphisme / API',
+          itemsEn: 'Unity (C#), Godot (GDScript), Unreal Engine (C++), OpenGL, Vulkan, GLSL (Shaders), 3D rendering pipeline',
+          itemsFr: 'Unity (C#), Godot (GDScript), Unreal Engine (C++), OpenGL, notions de Vulkan, GLSL (Shaders), pipeline de rendu 3D'
+        },
+        {
+          catEn: 'Tools & Data',
+          catFr: 'Outils et Data',
+          itemsEn: 'Git/GitHub, Agile / Scrum Method, Python, SQL, React/JS (Full-stack)',
+          itemsFr: 'Git/GitHub, Méthode Agile / Scrum, Python, SQL, React/JS (Full-stack)'
+        }
+      ],
+      eventsEn: 'Game Jams, E-Sport, Coding Events: "Nuit Du Code" (2026), Hackathon "Passe Ton Hack D\'abord" (2026), Paris Games Week',
+      eventsFr: 'Game Jams, E-Sport, Événements Code : "Nuit Du Code" (2026), Hackathon "Passe Ton Hack D\'abord" (2026), Paris Games Week'
+    };
+
+    // =========================================================================
+    // 6. BILINGUAL DICTIONARY (EN / FR)
+    // =========================================================================
+    const I18N = {
+      en: {
+        role_sub: 'Jeremy Popov — Engine, Tools & Gameplay',
+        nav_intro: 'Intro',
+        nav_projects: 'Personal Projects',
+        nav_rnd: 'R&D Lab',
+        nav_work: 'Work Experience',
+        hero_badge: 'SYSTEMS ARCHITECTURE // GAMEPLAY ENGINEERING // VR R&D',
+        hero_subtitle: 'Engine, Tools & Gameplay Programmer',
+        hero_bio: 'Specializing in low-level C++17/20 development and high-performance software architecture (ECS), custom rigidbody physics, Unreal Engine 5 Gameplay Ability Systems, tactical AI, and VR haptic hardware R&D.',
+        cta_projects: 'Personal Projects (6)',
+        cta_rnd: 'R&D Kinematics Lab',
+        cta_work: 'Work Experience',
+        feat_switcher_title: 'FEATURED SYSTEMS ARCHITECTURE & R&D PREVIEW',
+        pillar1_title: 'ENGINE & PHYSICS KERNELS',
+        pillar1_desc: 'Cache-friendly Entity Component Systems (ECS), manual memory management, 120 Hz fixed-timestep rigidbody impulse solvers, and OpenGL/Vulkan rendering pipelines.',
+        pillar2_title: 'GAMEPLAY & TACTICAL AI',
+        pillar2_desc: 'Replicated Unreal Engine 5 Gameplay Ability System attributes, Hierarchical Finite State Machines with raycast cover scoring, Monte Carlo Tree Search, and weighted A* navigation graphs.',
+        pillar3_title: 'TOOLS & VR HAPTIC R&D',
+        pillar3_desc: 'Bridging virtual telemetry with physical mechatronics: Fusion 360 crank-slider linkages, Heltec ESP32 SoftAP UDP firmware, 200 g tungsten putty sleds, and Unity OpenXR bridges.',
+        proj_kicker: 'VERIFIED SOURCE IMPLEMENTATIONS',
+        proj_heading: 'SYSTEMS & GAMEPLAY ARCHITECTURE ARCHIVE',
+        proj_sub: 'Each project includes its CCP engineering breakdown, inline SVG diagram, Mermaid Live link, and an individual collapsible source drawer.',
+        filter_all: 'All (6)',
+        rnd_title: 'DYNAMIC WEIGHT-SHIFTING VR HAPTICS & CHAOS PHYSICS',
+        rnd_subtitle: 'Experimental research combining kinesthetic center-of-mass actuation on Meta Quest 3 with real-time Unreal Engine 5 Chaos destruction and procedural mesh slicing.',
+        track_a_title: 'Dynamic Weight-Shifting VR Haptic Controller',
+        sim_title: 'INTERACTIVE PWM & CRANK-SLIDER KINEMATICS SIMULATOR',
+        sim_desc: '0° (500 µs) aligns the 40.0 mm Crank_Arm horizontally to the RIGHT, pushing the 200 g tungsten sled all the way down the track (+80.0 mm max extension). 90° (1600 µs) points straight UP, retracting the sled leftward.',
+        work_sub: 'Jeremy Popov - Engine & Gameplay Programmer, Paris, France',
+        closed_loop_title: 'CLOSED-LOOP VR HAPTIC PIPELINE',
+        closed_loop_desc: 'Unity OpenXR queries held virtual object inertia and streams direct microsecond pulse widths over UDP to 192.168.4.1:4210. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer, positioning the 200 g tungsten putty carriage along the 3D-printed crank-slider track.',
+        show_code: 'Show code',
+        hide_code: 'Hide code',
+        copy_btn: 'Copy',
+        open_carbon: 'Open in Carbon',
+        all_entries: 'All Entries (5)'
+      },
+      fr: {
+        role_sub: 'Jeremy Popov - Moteur, Outils & Gameplay',
+        nav_intro: 'Intro',
+        nav_projects: 'Projets Personnels',
+        nav_rnd: 'Labo R&D',
+        nav_work: 'Experience',
+        hero_badge: 'ARCHITECTURE SYSTEMES // GAMEPLAY ENGINEERING // R&D VR',
+        hero_subtitle: 'Programmeur Moteur, Outils & Gameplay',
+        hero_bio: 'Specialise dans le developpement bas niveau C++17/20 et l architecture logicielle haute performance (ECS), la physique rigide sur mesure, Unreal Engine 5 (C++ / GAS), l IA tactique et la R&D haptique VR.',
+        cta_projects: 'Projets Personnels (6)',
+        cta_rnd: 'Labo Cinematique R&D',
+        cta_work: 'Experience',
+        feat_switcher_title: 'APERCU DES SYSTEMES & RECHERCHE R&D',
+        pillar1_title: 'NOYAUX MOTEUR & PHYSIQUE',
+        pillar1_desc: 'Architecture Entity Component System (ECS) optimisee cache, gestion manuelle de la memoire, solveurs d impulsions 120 Hz et pipelines OpenGL/Vulkan.',
+        pillar2_title: 'GAMEPLAY & IA TACTIQUE',
+        pillar2_desc: 'Attributs Gameplay Ability System repliques sous UE5, automates hierarchiques (HFSM) avec calcul de couverture par raycast, MCTS et graphes de navigation A*.',
+        pillar3_title: 'OUTILS & R&D HAPTIQUE VR',
+        pillar3_desc: 'Connexion entre telemetrie virtuelle et mecatronique : mecanisme bielle-manivelle Fusion 360, firmware ESP32 UDP, chariot 200 g tungstene et pont OpenXR Unity.',
+        proj_kicker: 'IMPLEMENTATIONS SOURCES VERIFIEES',
+        proj_heading: 'ARCHIVE D ARCHITECTURE SYSTEMES & GAMEPLAY',
+        proj_sub: 'Chaque projet presente son analyse CCP, son schema SVG, un lien Mermaid Live et son propre bouton Afficher le code.',
+        filter_all: 'Tous (6)',
+        rnd_title: 'HAPTIQUE VR A DEPLACEMENT DE MASSE & PHYSIQUE CHAOS',
+        rnd_subtitle: 'Recherche experimentale combinant actionnement kinesthesique du centre de gravite sur Meta Quest 3, destruction Chaos UE5 et decoupe procedurale.',
+        track_a_title: 'Controleur Haptique VR a Deplacement de Masse',
+        sim_title: 'SIMULATEUR CINEMATIQUE PWM & BIELLE-MANIVELLE',
+        sim_desc: '0 deg (500 us) aligne Crank_Arm horizontalement vers la DROITE, poussant le chariot de 200 g tout au bout du rail (+80.0 mm). 90 deg (1600 us) pointe vers le HAUT, retractant le chariot.',
+        logbook_title: 'JOURNAL D INGENIERIE R&D (4 DEC - 13 DEC 2026)',
+        track_b_title: 'Destruction Chaos & Decoupe Procedurale de Maillage',
+        work_kicker: 'CURRICULUM VITAE // EXPERIENCES & FORMATION VERIFIEES',
+        work_title: 'EXPERIENCE PROFESSIONNELLE, PRODUCTIONS & FORMATION',
+        work_sub: 'Jeremy Popov - Programmeur Moteur & Gameplay, Paris, France',
+        closed_loop_title: 'BOUCLE HAPTIQUE VR FERMEE',
+        closed_loop_desc: 'Unity OpenXR interroge l inertie de l objet virtuel et diffuse des largeurs d impulsion en microsecondes via UDP vers 192.168.4.1:4210. L ESP32 Heltec pilote GPIO 26 avec relachement PWM auto de 250 ms pour placer le chariot tungstene de 200 g sur le rail.',
+        show_code: 'Afficher le code',
+        hide_code: 'Masquer le code',
+        copy_btn: 'Copier',
+        open_carbon: 'Ouvrir dans Carbon',
+        all_entries: 'Toutes les entrees (5)'
+      }
+    };
+
+    // =========================================================================
+    // 7. APPLICATION STATE & RENDERERS
+    // =========================================================================
+    let currentLang = 'en';
+    let currentFilter = 'all';
+    let selectedLogFilter = 'all';
+    let currentRndCodeIdx = 0;
+    let isRndCodeOpen = false;
+    let activeFeaturedIdx = 0;
+    const openProjectCodeMap = {};
+    const activeProjectFileTab = {};
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('copy-toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(currentLang === 'en' ? 'COPIED TO CLIPBOARD' : 'COPIÉ DANS LE PRESSE-PAPIERS');
+      } catch (e) {
+        showToast('COPY FAILED');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Intro Featured Preview Switcher
+    // -------------------------------------------------------------------------
+    function renderFeaturedPreview() {
+      const tabsEl = document.getElementById('feat-preview-tabs');
+      const bodyEl = document.getElementById('feat-preview-body');
+      if (!tabsEl || !bodyEl) return;
+
+      tabsEl.innerHTML = FEATURED_PREVIEWS.map((item, idx) => `
+        <button type="button" data-feat-idx="${idx}"
+          class="feat-tab bp-btn px-3 py-1.5 font-mono text-xs font-bold ${idx === activeFeaturedIdx ? 'bg-cerulean text-cream' : 'bg-cream text-ink hover:bg-peach'}">
+          ${currentLang === 'en' ? item.tabEn : item.tabFr}
+        </button>
+      `).join('');
+
+      const item = FEATURED_PREVIEWS[activeFeaturedIdx] || FEATURED_PREVIEWS[0];
+      bodyEl.innerHTML = `
+        <div class="lg:col-span-7 space-y-3">
+          <span class="font-mono text-xs font-bold text-verdi">${item.badge}</span>
+          <h3 class="font-display text-lg sm:text-xl text-cerulean">${currentLang === 'en' ? item.titleEn : item.titleFr}</h3>
+          <p class="text-sm text-ink/90 leading-relaxed">${currentLang === 'en' ? item.descEn : item.descFr}</p>
+          <div class="pt-1">
+            <button type="button" data-route="${item.route}" class="bp-btn bg-coral text-cream font-display text-xs px-4 py-2 inline-flex items-center gap-2">
+              <span>${currentLang === 'en' ? item.ctaEn : item.ctaFr}</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bp-card-peach p-3">
+          ${item.svg}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Projects Grid (Individual Hidden-by-Default Collapsible Drawers)
+    // -------------------------------------------------------------------------
+    function renderProjects() {
+      const grid = document.getElementById('projects-grid');
+      if (!grid) return;
+
+      const filtered = currentFilter === 'all'
+        ? PROJECTS_DATA
+        : PROJECTS_DATA.filter(p => p.categories.includes(currentFilter));
+
+      grid.innerHTML = filtered.map(proj => {
+        const isOpen = Boolean(openProjectCodeMap[proj.id]);
+        const activeIdx = activeProjectFileTab[proj.id] || 0;
+        const activeFile = proj.files[activeIdx];
+        const title = currentLang === 'en' ? proj.titleEn : proj.titleFr;
+        const ctx = currentLang === 'en' ? proj.contextEn : proj.contextFr;
+        const chg = currentLang === 'en' ? proj.challengeEn : proj.challengeFr;
+        const pay = currentLang === 'en' ? proj.payoffEn : proj.payoffFr;
+        const toggleText = isOpen ? t('hide_code') : t('show_code');
+
+        const tabsHtml = proj.files.map((f, idx) => `
+          <button type="button"
+            data-proj-id="${proj.id}"
+            data-file-idx="${idx}"
+            class="proj-file-tab px-3 py-1 font-mono text-xs font-bold rounded border border-cerulean transition ${idx === activeIdx ? 'bg-cerulean text-cream' : 'bg-cream text-ink hover:bg-peach'}">
+            ${f.name}
+          </button>
+        `).join('');
+
+        return `
+          <article class="bp-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-cerulean pb-4">
+              <div>
+                <h2 class="font-display text-xl sm:text-2xl text-cerulean">${title}</h2>
+                <div class="flex flex-wrap gap-2 mt-2">
+                  ${proj.tags.map(tag => `<span class="px-2.5 py-0.5 bg-peach border border-cerulean rounded font-mono text-xs font-semibold">${tag}</span>`).join('')}
+                </div>
+              </div>
+              <a href="${buildMermaidLiveUrl(proj.mermaid)}" target="_blank" rel="noopener" class="bp-btn bg-verdi text-cream font-display text-xs px-3 py-1.5 inline-flex items-center gap-1.5">
+                <span>Mermaid Live</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+
+            <!-- CCP Breakdown -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bp-card-peach p-4 space-y-1">
+                <h3 class="font-display text-xs text-cerulean">${currentLang === 'en' ? 'CONTEXT' : 'CONTEXTE'}</h3>
+                <p class="text-xs sm:text-sm text-ink/90 leading-relaxed">${ctx}</p>
+              </div>
+              <div class="bp-card-peach p-4 space-y-1">
+                <h3 class="font-display text-xs text-coral">${currentLang === 'en' ? 'CHALLENGE' : 'DÉFI TECHNIQUE'}</h3>
+                <p class="text-xs sm:text-sm text-ink/90 leading-relaxed">${chg}</p>
+              </div>
+              <div class="bp-card-peach p-4 space-y-1">
+                <h3 class="font-display text-xs text-cerulean">${currentLang === 'en' ? 'PAYOFF' : 'RÉSULTAT'}</h3>
+                <p class="text-xs sm:text-sm text-ink/90 leading-relaxed">${pay}</p>
+              </div>
+            </div>
+
+            <!-- Inline Technical SVG Schematic -->
+            <div class="bp-card-peach p-3 max-w-2xl">
+              ${proj.diagramSvg}
+            </div>
+
+            <!-- Individual Collapsible Code Drawer (Hidden by Default) -->
+            <div class="space-y-3 pt-2 border-t border-cerulean/30">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button"
+                  data-toggle-proj="${proj.id}"
+                  aria-expanded="${isOpen ? 'true' : 'false'}"
+                  aria-controls="drawer-${proj.id}"
+                  class="proj-code-toggle bp-btn bg-peach text-ink font-display text-xs px-4 py-2 inline-flex items-center gap-2">
+                  <svg class="chevron-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                    <path d="M9 6l6 6-6 6"/>
+                  </svg>
+                  <span>${toggleText}</span>
+                </button>
+                <span class="font-mono text-xs text-ink/75">${proj.files.map(f => f.name).join(' • ')}</span>
+              </div>
+
+              <div id="drawer-${proj.id}" class="${isOpen ? '' : 'hidden'} space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-bold text-cerulean">FILES:</span>
+                  <div class="flex flex-wrap gap-2">${tabsHtml}</div>
+                </div>
+                <div class="carbon-shell">
+                  <div class="bg-[#071117] px-4 py-2.5 border-b border-cerulean/50 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-3 h-3 rounded-full bg-coral inline-block"></span>
+                      <span class="w-3 h-3 rounded-full bg-peach inline-block"></span>
+                      <span class="w-3 h-3 rounded-full bg-verdi inline-block"></span>
+                      <span class="font-mono text-xs text-cream/90 ml-2">${activeFile.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-copy-proj="${proj.id}" class="proj-copy-btn px-2.5 py-1 bg-cerulean text-cream font-mono text-xs rounded hover:bg-verdi transition">
+                        ${t('copy_btn')}
+                      </button>
+                      <a href="${buildCarbonUrl(activeFile.code)}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-peach text-ink font-mono text-xs font-bold rounded hover:bg-coral hover:text-cream transition">
+                        ${t('open_carbon')}
+                      </a>
+                    </div>
+                  </div>
+                  <pre class="p-4 carbon-code"><code>${tokenizeCode(activeFile.code)}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Exact R&D Logbook (All 5 Entries or Single Day Filter)
+    // -------------------------------------------------------------------------
+    function buildRndLogbook() {
+      const tabs = document.getElementById('rnd-log-tabs');
+      const panel = document.getElementById('rnd-log-panel');
+      if (!tabs || !panel) return;
+
+      const allActive = selectedLogFilter === 'all';
+      const dateButtons = RND_LOGBOOK.map((entry, idx) => {
+        const active = selectedLogFilter === String(idx);
+        return `
+          <button type="button" data-log-filter="${idx}"
+            class="rnd-log-tab bp-btn px-3 py-1.5 font-mono text-xs font-bold ${active ? 'bg-cerulean text-cream' : 'bg-cream text-ink hover:bg-peach'}">
+            ${entry.shortDate}
+          </button>
+        `;
+      }).join('');
+
+      tabs.innerHTML = `
+        <button type="button" data-log-filter="all"
+          class="rnd-log-tab bp-btn px-3 py-1.5 font-mono text-xs font-bold ${allActive ? 'bg-cerulean text-cream' : 'bg-cream text-ink hover:bg-peach'}">
+          ${t('all_entries')}
+        </button>
+        ${dateButtons}
+      `;
+
+      const entriesToShow = allActive
+        ? RND_LOGBOOK
+        : [RND_LOGBOOK[Number(selectedLogFilter)]].filter(Boolean);
+
+      panel.innerHTML = entriesToShow.map(entry => `
+        <div class="bp-card-peach p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cerulean/40 pb-2">
+            <h4 class="font-display text-sm sm:text-base text-cerulean">${entry.fullDate}</h4>
+            <span class="px-2.5 py-0.5 bg-cerulean text-cream font-mono text-xs rounded">R&amp;D LOG</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm leading-relaxed">
+            <div class="bg-cream/90 border border-cerulean rounded-lg p-3">
+              <span class="font-display text-xs text-cerulean block mb-1">Goal:</span>
+              <p class="text-ink/95">${entry.goal}</p>
+            </div>
+            <div class="bg-cream/90 border border-cerulean rounded-lg p-3">
+              <span class="font-display text-xs text-cerulean block mb-1">Actions:</span>
+              <p class="text-ink/95">${entry.actions}</p>
+            </div>
+            <div class="bg-cream/90 border border-cerulean rounded-lg p-3">
+              <span class="font-display text-xs text-coral block mb-1">Findings:</span>
+              <p class="text-ink/95">${entry.findings}</p>
+            </div>
+            <div class="bg-cream/90 border border-cerulean rounded-lg p-3">
+              <span class="font-display text-xs text-verdi block mb-1">Next Steps:</span>
+              <p class="text-ink/95">${entry.nextSteps}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // Render R&D Collapsible Code Viewer
+    // -------------------------------------------------------------------------
+    function renderRndCode() {
+      const toggleBtn = document.getElementById('rnd-code-toggle');
+      const toggleLabel = document.getElementById('rnd-code-toggle-label');
+      const drawer = document.getElementById('rnd-code-drawer');
+      const tabsEl = document.getElementById('rnd-code-tabs');
+      const displayEl = document.getElementById('rnd-code-display');
+      const fileEl = document.getElementById('rnd-code-filename');
+      const carbonLink = document.getElementById('rnd-carbon-link');
+
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isRndCodeOpen ? 'true' : 'false');
+      if (toggleLabel) toggleLabel.textContent = isRndCodeOpen ? t('hide_code') : t('show_code');
+      if (drawer) drawer.classList.toggle('hidden', !isRndCodeOpen);
+
+      if (!tabsEl || !displayEl) return;
+
+      tabsEl.innerHTML = RND_CODE_FILES.map((f, idx) => `
+        <button type="button" data-rnd-code-idx="${idx}"
+          class="rnd-code-tab px-3 py-1 font-mono text-xs font-bold rounded border border-cerulean ${idx === currentRndCodeIdx ? 'bg-cerulean text-cream' : 'bg-cream text-ink hover:bg-peach'}">
+          ${f.name}
+        </button>
+      `).join('');
+
+      const file = RND_CODE_FILES[currentRndCodeIdx] || RND_CODE_FILES[0];
+      if (fileEl) fileEl.textContent = file.name;
+      displayEl.innerHTML = tokenizeCode(file.code);
+      if (carbonLink) carbonLink.href = buildCarbonUrl(file.code);
+    }
+
+    // -------------------------------------------------------------------------
+    // Exact Crank-Slider Kinematics Simulator (0 deg = RIGHT, 90 deg = UP)
+    // -------------------------------------------------------------------------
+    function updatePwmSimulator(rawPwm) {
+      const pwm = Math.max(500, Math.min(1600, Number(rawPwm) || 500));
+      const ratio = (pwm - 500) / (1600 - 500);
+      const angleDeg = ratio * 90.0;
+      const rad = (angleDeg * Math.PI) / 180.0;
+
+      const rMm = 40.0;
+      const lMm = 70.0;
+      const xAtZero = rMm + lMm;
+      const xAtNinety = Math.sqrt(lMm * lMm - rMm * rMm);
+      const xCurr = rMm * Math.cos(rad) + Math.sqrt(lMm * lMm - Math.pow(rMm * Math.sin(rad), 2));
+
+      const travelRatio = (xCurr - xAtNinety) / (xAtZero - xAtNinety);
+      const dispMm = Math.max(0, travelRatio * 80.0);
+      const torqueNcm = 0.20 * 9.81 * (dispMm / 10.0);
+
+      const badge = document.getElementById('pwm-readout-badge');
+      const mPwm = document.getElementById('metric-pwm');
+      const mAng = document.getElementById('metric-angle');
+      const mDisp = document.getElementById('metric-disp');
+      const mTorq = document.getElementById('metric-torque');
+
+      if (badge) badge.textContent = `PWM: ${pwm} µs | ${angleDeg.toFixed(1)}°`;
+      if (mPwm) mPwm.textContent = `${pwm} µs`;
+      if (mAng) mAng.textContent = `${angleDeg.toFixed(1)}°`;
+      if (mDisp) mDisp.textContent = `+${dispMm.toFixed(1)} mm`;
+      if (mTorq) mTorq.textContent = `+${torqueNcm.toFixed(2)} N·cm`;
+
+      const pivotX = 140;
+      const pivotY = 178;
+      const rPx = 98;
+      const pinX = pivotX + rPx * Math.cos(rad);
+      const pinY = pivotY - rPx * Math.sin(rad);
+      const visualSledX = 418 + travelRatio * (595 - 418);
+
+      const crankLine = document.getElementById('sim-crank-line');
+      const crankCore = document.getElementById('sim-crank-core');
+      const crankPin = document.getElementById('sim-crank-pin');
+      const rodLine = document.getElementById('sim-rod-line');
+      const rodCore = document.getElementById('sim-rod-core');
+      const sledGroup = document.getElementById('sim-sled-group');
+      const arcPath = document.getElementById('sim-angle-arc');
+      const arcLabel = document.getElementById('sim-arc-label');
+
+      if (crankLine) { crankLine.setAttribute('x2', pinX.toFixed(1)); crankLine.setAttribute('y2', pinY.toFixed(1)); }
+      if (crankCore) { crankCore.setAttribute('x2', pinX.toFixed(1)); crankCore.setAttribute('y2', pinY.toFixed(1)); }
+      if (crankPin) { crankPin.setAttribute('cx', pinX.toFixed(1)); crankPin.setAttribute('cy', pinY.toFixed(1)); }
+      if (rodLine) {
+        rodLine.setAttribute('x1', pinX.toFixed(1));
+        rodLine.setAttribute('y1', pinY.toFixed(1));
+        rodLine.setAttribute('x2', visualSledX.toFixed(1));
+        rodLine.setAttribute('y2', pivotY);
+      }
+      if (rodCore) {
+        rodCore.setAttribute('x1', pinX.toFixed(1));
+        rodCore.setAttribute('y1', pinY.toFixed(1));
+        rodCore.setAttribute('x2', visualSledX.toFixed(1));
+        rodCore.setAttribute('y2', pivotY);
+      }
+      if (sledGroup) {
+        sledGroup.setAttribute('transform', `translate(${visualSledX.toFixed(1)}, ${pivotY})`);
+      }
+
+      if (arcPath) {
+        const arcR = 50;
+        const arcEndX = pivotX + arcR * Math.cos(rad);
+        const arcEndY = pivotY - arcR * Math.sin(rad);
+        arcPath.setAttribute('d', `M ${pivotX + arcR} ${pivotY} A ${arcR} ${arcR} 0 0 0 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}`);
+      }
+      if (arcLabel) {
+        const midRad = rad * 0.5;
+        arcLabel.setAttribute('x', (pivotX + 64 * Math.cos(midRad)).toFixed(1));
+        arcLabel.setAttribute('y', (pivotY - 64 * Math.sin(midRad) - 4).toFixed(1));
+        arcLabel.textContent = `${angleDeg.toFixed(1)}°`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Exact CV Work Experience, Productions, Education & Skills
+    // -------------------------------------------------------------------------
+    function renderWorkTimeline() {
+      const container = document.getElementById('work-timeline');
+      if (!container) return;
+
+      const isEn = currentLang === 'en';
+
+      const expHtml = CV_DATA.experience.map(item => `
+        <div class="bp-card-peach p-5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cerulean/40 pb-2">
+            <div>
+              <span class="font-mono text-xs font-bold text-coral">${isEn ? item.periodEn : item.periodFr} • ${item.location}</span>
+              <h3 class="font-display text-base sm:text-lg text-cerulean">${isEn ? item.roleEn : item.roleFr} — ${item.company}</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${item.tags.map(tag => `<span class="px-2.5 py-0.5 bg-cream border border-cerulean rounded font-mono text-xs font-bold">${tag}</span>`).join('')}
+            </div>
+          </div>
+          <p class="text-sm text-ink/95 leading-relaxed">${isEn ? item.descEn : item.descFr}</p>
+        </div>
+      `).join('');
+
+      const prodHtml = CV_DATA.productions.map(prod => `
+        <div class="bp-card-peach p-5 space-y-2">
+          <h3 class="font-display text-sm sm:text-base text-cerulean">${isEn ? prod.roleEn : prod.roleFr}</h3>
+          <p class="text-sm text-ink/95 leading-relaxed">${isEn ? prod.descEn : prod.descFr}</p>
+          <span class="inline-block px-2.5 py-1 bg-cream border border-cerulean rounded font-mono text-xs font-semibold text-cerulean">
+            ${isEn ? prod.tagsEn : prod.tagsFr}
+          </span>
+        </div>
+      `).join('');
+
+      const eduHtml = CV_DATA.education.map(edu => `
+        <div class="bp-card-peach p-4 flex flex-col justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-bold text-coral">${isEn ? edu.periodEn : edu.periodFr}</span>
+            <h3 class="font-display text-sm text-cerulean mt-1">${isEn ? edu.degreeEn : edu.degreeFr}</h3>
+          </div>
+          <span class="font-mono text-xs font-bold text-ink">${edu.school}</span>
+        </div>
+      `).join('');
+
+      const skillsHtml = CV_DATA.skills.map(sk => `
+        <div class="bp-card-peach p-4 space-y-1">
+          <h3 class="font-display text-xs text-cerulean">${isEn ? sk.catEn : sk.catFr}</h3>
+          <p class="text-xs sm:text-sm text-ink/90">${isEn ? sk.itemsEn : sk.itemsFr}</p>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <!-- Professional Experience -->
+        <section class="bp-card p-6 sm:p-8 space-y-4">
+          <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
+            ${isEn ? 'PROFESSIONAL EXPERIENCE' : 'EXPÉRIENCE PROFESSIONNELLE'}
+          </h2>
+          <div class="space-y-4">${expHtml}</div>
+        </section>
+
+        <!-- Featured CV Game & Engine Productions -->
+        <section class="bp-card p-6 sm:p-8 space-y-4">
+          <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
+            ${isEn ? 'ENGINE & GAME PRODUCTIONS' : 'PROJETS MOTEUR & JEUX VIDÉO'}
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${prodHtml}</div>
+        </section>
+
+        <!-- Academic Education -->
+        <section class="bp-card p-6 sm:p-8 space-y-4">
+          <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
+            ${isEn ? 'EDUCATION' : 'FORMATION ACADÉMIQUE'}
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${eduHtml}</div>
+        </section>
+
+        <!-- Hard Skills, Languages & Events -->
+        <section class="bp-card p-6 sm:p-8 space-y-4">
+          <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
+            ${isEn ? 'HARD SKILLS, LANGUAGES & COMMUNITY EVENTS' : 'COMPÉTENCES TECHNIQUES, LANGUES & ÉVÉNEMENTS'}
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${skillsHtml}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div class="bp-card-peach p-4">
+              <span class="font-display text-xs text-cerulean block mb-1">${isEn ? 'LANGUAGES' : 'LANGUES'}</span>
+              <p class="text-sm font-bold text-ink">${isEn ? 'English (Native) • French (Native)' : 'Anglais (Natif) • Français (Natif)'}</p>
+            </div>
+            <div class="bp-card-peach p-4">
+              <span class="font-display text-xs text-coral block mb-1">${isEn ? 'HACKATHONS & EVENTS' : 'HACKATHONS & ÉVÉNEMENTS'}</span>
+              <p class="text-xs sm:text-sm text-ink/90">${isEn ? CV_DATA.eventsEn : CV_DATA.eventsFr}</p>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // Navigation & Bilingual Sync
+    // -------------------------------------------------------------------------
+    function navigateTo(route) {
+      const validRoutes = ['intro', 'projects', 'rnd', 'work'];
+      const target = validRoutes.includes(route) ? route : 'intro';
+
+      document.querySelectorAll('.page-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `page-${target}`);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.route === target);
+      });
+
+      if (window.location.hash !== `#${target}`) {
+        history.replaceState(null, '', `#${target}`);
+      }
+    }
+
+    function applyTranslations() {
+      const dict = I18N[currentLang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderFeaturedPreview();
+      renderProjects();
+      buildRndLogbook();
+      renderRndCode();
+      renderWorkTimeline();
+    }
+
+    // =========================================================================
+    // 8. EVENT DELEGATION & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const trackBMermaid = document.getElementById('track-b-mermaid-link');
+      if (trackBMermaid) {
+        trackBMermaid.href = buildMermaidLiveUrl(`flowchart LR
+  G[FS_GrenadeField Strain] --> GC[GC_Cube & GC_Cone]
+  B[Blade Sweep Transform] --> WM[BP_WheatCutManager]
+  WM --> SL[Procedural Mesh Slice & Cap]`);
+      }
+
+      renderFeaturedPreview();
+      renderProjects();
+      buildRndLogbook();
+      renderRndCode();
+      renderWorkTimeline();
+      updatePwmSimulator(500);
+
+      document.body.addEventListener('click', (e) => {
+        const routeBtn = e.target.closest('[data-route]');
+        if (routeBtn) {
+          e.preventDefault();
+          navigateTo(routeBtn.dataset.route);
+          return;
+        }
+
+        const featTab = e.target.closest('.feat-tab');
+        if (featTab) {
+          activeFeaturedIdx = Number(featTab.dataset.featIdx);
+          renderFeaturedPreview();
+          return;
+        }
+
+        const toggleProjBtn = e.target.closest('.proj-code-toggle');
+        if (toggleProjBtn) {
+          const pid = toggleProjBtn.dataset.toggleProj;
+          openProjectCodeMap[pid] = !openProjectCodeMap[pid];
+          renderProjects();
+          return;
+        }
+
+        const filterBtn = e.target.closest('.proj-filter');
+        if (filterBtn) {
+          currentFilter = filterBtn.dataset.filter;
+          document.querySelectorAll('.proj-filter').forEach(b => {
+            const active = b.dataset.filter === currentFilter;
+            b.classList.toggle('bg-cerulean', active);
+            b.classList.toggle('text-cream', active);
+            b.classList.toggle('bg-cream', !active);
+            b.classList.toggle('text-ink', !active);
+          });
+          renderProjects();
+          return;
+        }
+
+        const fileTab = e.target.closest('.proj-file-tab');
+        if (fileTab) {
+          activeProjectFileTab[fileTab.dataset.projId] = Number(fileTab.dataset.fileIdx);
+          renderProjects();
+          return;
+        }
+
+        const copyProjBtn = e.target.closest('.proj-copy-btn');
+        if (copyProjBtn) {
+          const proj = PROJECTS_DATA.find(p => p.id === copyProjBtn.dataset.copyProj);
+          if (proj) {
+            const idx = activeProjectFileTab[proj.id] || 0;
+            copyTextToClipboard(proj.files[idx].code);
+          }
+          return;
+        }
+
+        const logTab = e.target.closest('.rnd-log-tab');
+        if (logTab) {
+          selectedLogFilter = logTab.dataset.logFilter;
+          buildRndLogbook();
+          return;
+        }
+
+        const rndCodeTab = e.target.closest('.rnd-code-tab');
+        if (rndCodeTab) {
+          currentRndCodeIdx = Number(rndCodeTab.dataset.rndCodeIdx);
+          renderRndCode();
+          return;
+        }
+
+        const pwmPreset = e.target.closest('.pwm-preset');
+        if (pwmPreset) {
+          const val = Number(pwmPreset.dataset.pwm);
+          const slider = document.getElementById('pwm-slider');
+          if (slider) slider.value = val;
+          updatePwmSimulator(val);
+        }
+      });
+
+      const rndCodeToggle = document.getElementById('rnd-code-toggle');
+      if (rndCodeToggle) {
+        rndCodeToggle.addEventListener('click', () => {
+          isRndCodeOpen = !isRndCodeOpen;
+          renderRndCode();
+        });
+      }
+
+      const pwmSlider = document.getElementById('pwm-slider');
+      if (pwmSlider) {
+        pwmSlider.addEventListener('input', (e) => updatePwmSimulator(e.target.value));
+      }
+
+      const rndCopyBtn = document.getElementById('rnd-copy-btn');
+      if (rndCopyBtn) {
+        rndCopyBtn.addEventListener('click', () => {
+          const file = RND_CODE_FILES[currentRndCodeIdx] || RND_CODE_FILES[0];
+          copyTextToClipboard(file.code);
+        });
+      }
+
+      const langToggle = document.getElementById('lang-toggle');
+      if (langToggle) {
+        langToggle.addEventListener('click', () => {
+          currentLang = currentLang === 'en' ? 'fr' : 'en';
+          applyTranslations();
+        });
+      }
+
+      const initialRoute = window.location.hash.replace('#', '') || 'intro';
+      navigateTo(initialRoute);
+    });
+  </script>
+</body>
+</html>

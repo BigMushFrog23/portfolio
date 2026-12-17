@@ -550,16 +550,33 @@
           </div>
         </div>
 
-        <!-- EXACT R&D ENGINEERING LOGBOOK (DEC 4, DEC 10, DEC 11, DEC 12, DEC 13, 2026) -->
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-display text-base sm:text-lg text-cerulean" data-i18n="logbook_title">
-              R&amp;D ENGINEERING LOGBOOK (DEC 4 – DEC 13, 2026)
-            </h3>
-            <span class="font-mono text-xs text-ink/75">Filter by date milestone or view all entries</span>
+        <!-- R&D ENGINEERING LOGBOOK (COLLAPSED BY DEFAULT BEHIND "OPEN LOGS" BUTTON) -->
+        <div class="space-y-4 pt-2 border-t border-cerulean/30">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-base sm:text-lg text-cerulean" data-i18n="logbook_title">
+                R&amp;D ENGINEERING LOGBOOK (DEC 4 – DEC 17, 2026)
+              </h3>
+              <span class="font-mono text-xs text-ink/75" data-i18n="logbook_hint">Collapsed by default — click Open Logs to browse all entries or pick a specific date</span>
+            </div>
+            <button type="button" id="rnd-logs-toggle" aria-expanded="false" aria-controls="rnd-logs-body"
+              class="bp-btn bg-cerulean text-cream font-display text-xs px-4 py-2 inline-flex items-center gap-2">
+              <svg class="chevron-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M9 6l6 6-6 6"/></svg>
+              <span id="rnd-logs-toggle-label" data-i18n="open_logs">Open Logs</span>
+            </button>
           </div>
-          <div id="rnd-log-tabs" class="flex flex-wrap gap-2"></div>
-          <div id="rnd-log-panel" class="space-y-4"></div>
+
+          <div id="rnd-logs-body" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-cream/80 border border-cerulean/40 rounded-lg p-3">
+              <div id="rnd-log-tabs" class="flex flex-wrap gap-2"></div>
+              <button type="button" id="rnd-logs-close-btn"
+                class="bp-btn bg-coral text-cream font-display text-xs px-3 py-1.5 inline-flex items-center gap-1.5">
+                <span data-i18n="close_logs">Close Logs</span>
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div id="rnd-log-panel" class="space-y-4"></div>
+          </div>
         </div>
 
         <!-- COLLAPSIBLE R&D FIRMWARE & UNITY BRIDGE CODE DRAWER (HIDDEN BY DEFAULT) -->
@@ -889,8 +906,8 @@
         badge: 'TRACK A // R&D LAB',
         titleEn: 'Dynamic Weight-Shifting VR Haptic Controller',
         titleFr: 'Contrôleur Haptique VR à Déplacement de Masse',
-        descEn: '5-part Fusion 360 crank-slider mechanism driven by a Miuzei MF90 servo and Heltec ESP32 SoftAP UDP bridge (500 µs right full push to 1600 µs up retract) shifting 200 g of tungsten putty.',
-        descFr: 'Mécanisme bielle-manivelle en 5 pièces (Fusion 360) piloté par servo Miuzei MF90 et pont UDP ESP32 (500 µs poussée droite à 1600 µs haut) déplaçant 200 g de tungstène.',
+        descEn: '5-part Fusion 360 crank-slider mechanism driven by a Miuzei MF90 servo and Heltec ESP32 SoftAP UDP bridge (500 µs right full push to 1600 µs up retract) shifting tungsten/coin ballast.',
+        descFr: 'Mécanisme bielle-manivelle en 5 pièces (Fusion 360) piloté par servo Miuzei MF90 et pont UDP ESP32 (500 µs poussée droite à 1600 µs haut) déplaçant le lest.',
         route: 'rnd',
         ctaEn: 'Launch Interactive Kinematics Lab',
         ctaFr: 'Ouvrir le Simulateur Cinématique',
@@ -2074,7 +2091,7 @@ namespace NavalNetwork
     ];
 
     // =========================================================================
-    // 4. EXACT R&D ENGINEERING LOGBOOK (DEC 4, DEC 10, DEC 11, DEC 12, DEC 13, 2026)
+    // 4. UPDATED R&D ENGINEERING LOGBOOK (DEC 4 – DEC 17, 2026)
     // =========================================================================
     const RND_LOGBOOK = [
       {
@@ -2116,6 +2133,38 @@ namespace NavalNetwork
         actions: 'Mounted the Miuzei MF90 servo into Outer_Track_Housing and bolted Crank_Arm and Connecting_Arm to Sliding_Weight_Carriage. Switched to a dedicated Wi-Fi Access Point (QuestHaptics) + UDP (192.168.4.1:4210) direct-pulse firmware with a 250 ms PWM auto-release to prevent motor stalling. Diagnosed a spline-indexing offset on the servo shaft, parked the servo at its 1500 µs mechanical center, removed the horn\'s center shaft screw, re-indexed the crank assembly to a 45° top-left midpoint on the gear teeth, and calibrated the exact microsecond endpoints (500 µs = 0° straight left, 1600 µs = 90° straight up).',
         findings: 'Standard degree mappings initially overshot the track limits and stalled the crank because the servo horn was clocked near its ~2500 µs internal physical end-stop. Re-indexing the horn at the 1500 µs midpoint restored full bidirectional travel across the top-left quadrant, giving a clean, repeatable 0°–90° sweep (500 µs to 1600 µs) over Wi-Fi UDP with zero binding or brownout resets.',
         nextSteps: 'Connect the wireless UDP bridge to a Meta Quest 3 VR Unity project.'
+      },
+      {
+        shortDate: 'Dec 14, 2026',
+        fullDate: 'December 14, 2026',
+        goal: 'Build and deploy an interactive Meta Quest 3 VR playground in Unity 6, synchronize real-time virtual object interactions with the physical crank-slider haptic weight prototype over Wi-Fi UDP.',
+        actions: 'Created a standalone Meta Quest 3 Unity 6 project configured for OpenXR and XR Interaction Toolkit, imported the XR Hands package and Hands Interaction Demo sample to replace default controller meshes with animated VR hands, and resolved Android APK build/deployment on the headset. Implemented wireless UDP transmission (192.168.4.1:4210) mapping virtual object mass (0.0 kg–1.0 kg) to calibrated servo angles (0°–90°) across three interactive scenarios: discrete weighted weapons (WeightedWeapon.cs), dynamic liquid draining (PourableBottle.cs), and two-handed scaling (MoldableWeightCube.cs). Added right-hand interactor filtering so grabbing secondary objects with the left hand never overrides or resets the active right-hand weight.',
+        findings: 'Real-time UDP synchronization from the standalone Quest 3 headset to the Heltec ESP32 works cleanly with imperceptible latency, and testing the physical prototype in VR produces a noticeable perceptual weight shift as the 200 g tungsten carriage translates along the track.',
+        nextSteps: 'Research, then potentially 3D-print and assemble the solution to the Quest 3 controller clamping device.'
+      },
+      {
+        shortDate: 'Dec 15, 2026',
+        fullDate: 'December 15, 2026',
+        goal: 'Design, slice, and 3D-print an all-PLA, tool-less adjustable mounting bracket to attach the linear crank-slider track to the Meta Quest 3 Touch Plus controller.',
+        actions: 'Designed a 4-part, zero-metal-hardware clamp assembly in Fusion 360 consisting of a 42.0 mm tall split C-collar for the lower Quest 3 handle (with a rear flex-relief groove, smooth pass-through ear, and threaded M10x1.5 pinch ear), a 30° forward-tilted strut reinforced with a 32 mm full-wrap front spine, a 34.70 mm wide top-down U-saddle leaving the 18.0 mm central linkage channel unobstructed, and three modeled M10x1.5 fasteners (two winged thumb-bolts and one wing-nut). Exported the mesh to Bambu Studio, flipped the main mount onto the flat collar ring, scaled the bolt X/Y axes to 96.5% (100% Z) for PLA thread clearance, painted support blockers inside the horizontal screw holes and split gap, and started the 10h26m (78.82 g PLA) print on the Creality Ender-3 V2 (0.20 mm layer height, 5 wall loops, 25% Gyroid infill, tree supports on build plate only).',
+        findings: 'Reinforcing the strut-to-collar interface with a 32 mm vertical front wrap prevents shear at the joint, while separating the smooth pass-through ear from the threaded ear and blocking internal hole supports allows the modeled M10x1.5 threads to print cleanly in PLA without metal fasteners.',
+        nextSteps: 'Remove supports, break in the printed PLA threads, assemble the mount onto the Meta Quest 3 controller and linear track, and run full end-to-end VR tests.'
+      },
+      {
+        shortDate: 'Dec 16, 2026',
+        fullDate: 'December 16, 2026',
+        goal: 'Assemble the 3D-printed all-PLA dual-clamp mount onto the Meta Quest 3 controller and linear weight track, and validate the complete wireless VR haptic prototype.',
+        actions: 'Removed tree supports from the finished print, cycled the printed M10x1.5 thumb-bolts and wing-nut to break in the PLA threads, slid the C-collar onto the lower Meta Quest 3 Touch Plus handle, clamped the top-down U-saddle onto the outer rails of Outer_Track_Housing, and tested the full system live in the Unity 6 VR playground over Wi-Fi UDP.',
+        findings: 'The entire end-to-end prototype works reliably: the all-PLA clamps hold the track securely without blocking the controller\'s buttons, IR tracking faceplate, or crank-slider linkage, and the wireless UDP weight shifts respond smoothly in VR. However, the current coins moving mass feels slightly too light to produce a strong dynamic weight sensation.',
+        nextSteps: 'Implementing visual cues, toggles, and tweaking weight.'
+      },
+      {
+        shortDate: 'Dec 17, 2026',
+        fullDate: 'December 17, 2026',
+        goal: 'Implement toggleable pseudo-haptic visual cues, weigh and verify the physical sub-assembly with the updated coin ballast, conduct multiple five-minute pilot playtest, and finalize the R&D report.',
+        actions: 'Added toggleable pseudo-haptic visual cues (VisualCuesManager.cs and WeightVisualCueController.cs driving attachEaseInTime from 0.15 to 0.60 s and position/rotation smoothing from 28.0 down to 4.5/5.5, controllable via UI toggle or V key). Configured the coin stack with 13× 5c (50.96 g) and 7× 10c (28.70 g) euro coins (79.66 g across 35.22 mm), weighed the mechanical sub-assembly (coins, clamp/grip, track box, slider, and MF90 servo, excluding Bottom_Plane_Cover, ESP32, power supply, and controller) on a scale, ran a few informal five-minute playtests with the virtual weapons, and updated the report\'s ballast/lever-arm analysis, limitations, and conclusion.',
+        findings: 'The weighed sub-assembly came out to 226 g (79.66 g coins plus 146.34 g for the clamp/grip, track box, slider, and servo), with no perceptible UDP latency during standalone Quest 3 testing and an estimated ~80–85 mm outer left-to-right travel span (before subtracting sliding carriage length to get true net stroke). In the five-minute pilot—especially with the two-handed axe—the 79.66 g moving stack initially felt light relative to visual expectations, yet repeated lifts and swings produced noticeable wrist exertion.',
+        nextSteps: 'Compile and proofread the final PDF/bibliography for submission, and work on the Presentation.'
       }
     ];
 
@@ -2363,11 +2412,15 @@ namespace QuestHaptics.VR
         work_sub: 'Jeremy Popov - Engine & Gameplay Programmer, Paris, France',
         closed_loop_title: 'CLOSED-LOOP VR HAPTIC PIPELINE',
         closed_loop_desc: 'Unity OpenXR queries held virtual object inertia and streams direct microsecond pulse widths over UDP to 192.168.4.1:4210. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer, positioning the 200 g tungsten putty carriage along the 3D-printed crank-slider track.',
+        logbook_title: 'R&D ENGINEERING LOGBOOK (DEC 4 – DEC 17, 2026)',
+        logbook_hint: 'Collapsed by default — click Open Logs to browse all entries or pick a specific date',
+        open_logs: 'Open Logs',
+        close_logs: 'Close Logs',
         show_code: 'Show code',
         hide_code: 'Hide code',
         copy_btn: 'Copy',
         open_carbon: 'Open in Carbon',
-        all_entries: 'All Entries (5)'
+        all_entries: 'All Entries (9)'
       },
       fr: {
         role_sub: 'Jeremy Popov - Moteur, Outils & Gameplay',
@@ -2397,18 +2450,21 @@ namespace QuestHaptics.VR
         track_a_title: 'Controleur Haptique VR a Deplacement de Masse',
         sim_title: 'SIMULATEUR CINEMATIQUE PWM & BIELLE-MANIVELLE',
         sim_desc: '0 deg (500 us) aligne Crank_Arm horizontalement vers la DROITE, poussant le chariot de 200 g tout au bout du rail (+80.0 mm). 90 deg (1600 us) pointe vers le HAUT, retractant le chariot.',
-        logbook_title: 'JOURNAL D INGENIERIE R&D (4 DEC - 13 DEC 2026)',
-        track_b_title: 'Destruction Chaos & Decoupe Procedurale de Maillage',
-        work_kicker: 'CURRICULUM VITAE // EXPERIENCES & FORMATION VERIFIEES',
-        work_title: 'EXPERIENCE PROFESSIONNELLE, PRODUCTIONS & FORMATION',
+        logbook_title: 'JOURNAL D INGENIERIE R&D (4 DEC - 17 DEC 2026)',
+        logbook_hint: 'Masque par defaut - cliquez sur Ouvrir les logs pour tout voir ou filtrer par date',
+        open_logs: 'Ouvrir les logs',
+        close_logs: 'Fermer les logs',
         work_sub: 'Jeremy Popov - Programmeur Moteur & Gameplay, Paris, France',
         closed_loop_title: 'BOUCLE HAPTIQUE VR FERMEE',
         closed_loop_desc: 'Unity OpenXR interroge l inertie de l objet virtuel et diffuse des largeurs d impulsion en microsecondes via UDP vers 192.168.4.1:4210. L ESP32 Heltec pilote GPIO 26 avec relachement PWM auto de 250 ms pour placer le chariot tungstene de 200 g sur le rail.',
+        track_b_title: 'Destruction Chaos & Decoupe Procedurale de Maillage',
+        work_kicker: 'CURRICULUM VITAE // EXPERIENCES & FORMATION VERIFIEES',
+        work_title: 'EXPERIENCE PROFESSIONNELLE, PRODUCTIONS & FORMATION',
         show_code: 'Afficher le code',
         hide_code: 'Masquer le code',
         copy_btn: 'Copier',
         open_carbon: 'Ouvrir dans Carbon',
-        all_entries: 'Toutes les entrees (5)'
+        all_entries: 'Toutes les entrees (9)'
       }
     };
 
@@ -2417,6 +2473,7 @@ namespace QuestHaptics.VR
     // =========================================================================
     let currentLang = 'en';
     let currentFilter = 'all';
+    let isRndLogsOpen = false;
     let selectedLogFilter = 'all';
     let currentRndCodeIdx = 0;
     let isRndCodeOpen = false;
@@ -2601,11 +2658,19 @@ namespace QuestHaptics.VR
     }
 
     // -------------------------------------------------------------------------
-    // Render Exact R&D Logbook (All 5 Entries or Single Day Filter)
+    // Render R&D Logbook (Collapsed by Default, Open/Close + Date Filter)
     // -------------------------------------------------------------------------
     function buildRndLogbook() {
+      const toggleBtn = document.getElementById('rnd-logs-toggle');
+      const toggleLabel = document.getElementById('rnd-logs-toggle-label');
+      const bodyEl = document.getElementById('rnd-logs-body');
       const tabs = document.getElementById('rnd-log-tabs');
       const panel = document.getElementById('rnd-log-panel');
+
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isRndLogsOpen ? 'true' : 'false');
+      if (toggleLabel) toggleLabel.textContent = isRndLogsOpen ? t('close_logs') : t('open_logs');
+      if (bodyEl) bodyEl.classList.toggle('hidden', !isRndLogsOpen);
+
       if (!tabs || !panel) return;
 
       const allActive = selectedLogFilter === 'all';
@@ -2994,6 +3059,22 @@ namespace QuestHaptics.VR
           updatePwmSimulator(val);
         }
       });
+
+      const rndLogsToggle = document.getElementById('rnd-logs-toggle');
+      if (rndLogsToggle) {
+        rndLogsToggle.addEventListener('click', () => {
+          isRndLogsOpen = !isRndLogsOpen;
+          buildRndLogbook();
+        });
+      }
+
+      const rndLogsCloseBtn = document.getElementById('rnd-logs-close-btn');
+      if (rndLogsCloseBtn) {
+        rndLogsCloseBtn.addEventListener('click', () => {
+          isRndLogsOpen = false;
+          buildRndLogbook();
+        });
+      }
 
       const rndCodeToggle = document.getElementById('rnd-code-toggle');
       if (rndCodeToggle) {

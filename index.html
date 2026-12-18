@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -316,7 +317,7 @@
           <div class="w-10 h-10 rounded-lg bg-coral text-cream flex items-center justify-center font-display text-base">03</div>
           <h2 class="font-display text-lg text-cerulean" data-i18n="pillar3_title">TOOLS &amp; VR HAPTIC R&amp;D</h2>
           <p class="text-sm text-ink/90 leading-relaxed" data-i18n="pillar3_desc">
-            Bridging virtual telemetry with physical mechatronics: Fusion 360 crank-slider linkages, Heltec ESP32 SoftAP UDP firmware, 200 g tungsten putty sleds, and Unity OpenXR bridges.
+            Bridging virtual telemetry with physical mechatronics: Fusion 360 crank-slider linkages, Heltec ESP32 SoftAP UDP firmware, 79.66 g coin ballast sleds (226 g sub-assembly), and Unity OpenXR bridges.
           </p>
         </div>
       </div>
@@ -370,7 +371,48 @@
           <div class="flex flex-wrap gap-2 text-xs font-mono font-semibold">
             <span class="px-2.5 py-1 bg-peach border border-cerulean rounded">Heltec WiFi Kit 32 (ESP32)</span>
             <span class="px-2.5 py-1 bg-peach border border-cerulean rounded">UDP 192.168.4.1:4210</span>
-            <span class="px-2.5 py-1 bg-coral text-cream rounded">200g Tungsten Putty Sled</span>
+            <span class="px-2.5 py-1 bg-coral text-cream rounded">79.66 g Ballast • 226 g Rig</span>
+          </div>
+        </div>
+
+        <!-- RESEARCH PAPER CARD (STATE OF THE ART / GP3 REPORT) -->
+        <div class="bp-card-peach p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-cerulean/40 pb-4">
+            <div class="space-y-1 max-w-3xl">
+              <span class="font-mono text-xs font-bold uppercase text-coral" data-i18n="paper_kicker">
+                ISART DIGITAL // GP3 R&amp;D REPORT (DEC 3 – DEC 18, 2026)
+              </span>
+              <h3 class="font-display text-base sm:text-lg text-cerulean leading-snug">
+                Conveying Object Weight in Virtual Reality: A Wireless Mass-Shifting Meta Quest 3 Attachment with Toggleable Visual Cues
+              </h3>
+              <p class="font-mono text-xs text-ink/80">
+                Jeremy Popov • Jury: Maël Addoum, Aurélien Lherbier, Leslie Serour • 49h Solo Sprint
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="R_D.pdf" download="Jeremy_Popov_VR_Haptics_RD_Paper.pdf"
+                class="bp-btn bg-coral text-cream font-display text-xs px-4 py-2 inline-flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                </svg>
+                <span data-i18n="download_paper">Download Paper (PDF)</span>
+              </a>
+              <a href="R_D.pdf" target="_blank" rel="noopener"
+                class="bp-btn bg-cream text-ink font-display text-xs px-3 py-2 inline-flex items-center gap-1.5">
+                <span data-i18n="read_paper">Read PDF &nearr;</span>
+              </a>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-ink/95 leading-relaxed" data-i18n="paper_abstract">
+            Consumer VR controllers keep a fixed mass and center of mass, so heavy virtual tools feel physically identical to light props. This project asks to what extent active crank-slider ballast shifting (0°–90° vs. locked at 0°) and toggleable visual cues (ON vs. OFF) affect perceived weight and wrist exertion on a Meta Quest 3. Combining targeted literature review and prototyping, I built a wireless, tool-less PLA attachment (Miuzei MF90 servo, Heltec ESP32, Wi-Fi UDP) paired with Unity 6 ease-in and inertia-lag cues holding 79.66 g of euro coins inside a 226 g weighed sub-assembly, delivering a working testbed and reproducible 2×2 study plan.
+          </p>
+
+          <div class="flex flex-wrap gap-2 text-xs font-mono font-semibold">
+            <span class="px-2.5 py-1 bg-cream border border-cerulean rounded">79.66 g Euro Coins (13×5c + 7×10c)</span>
+            <span class="px-2.5 py-1 bg-cream border border-cerulean rounded">226 g Weighed Sub-Assembly</span>
+            <span class="px-2.5 py-1 bg-cream border border-cerulean rounded">2×2 Study Protocol (Borg CR10 / NASA-TLX)</span>
+            <span class="px-2.5 py-1 bg-cream border border-cerulean rounded">17 References (CHI / UIST / IEEE VR)</span>
           </div>
         </div>
 
@@ -404,7 +446,7 @@
                 INTERACTIVE PWM &amp; CRANK-SLIDER KINEMATICS SIMULATOR
               </h3>
               <p class="text-xs sm:text-sm text-ink/85" data-i18n="sim_desc">
-                0° (500 µs) aligns the 40.0 mm Crank_Arm horizontally to the RIGHT, pushing the 200 g tungsten sled all the way down the track (+80.0 mm max extension). 90° (1600 µs) points straight UP, retracting the sled leftward.
+                0° (500 µs) aligns the 40.0 mm Crank_Arm horizontally to the RIGHT, pushing the sled all the way down the track (+80.0 mm max extension). 90° (1600 µs) points straight UP, retracting the sled leftward.
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -463,11 +505,11 @@
               <path id="sim-angle-arc" d="M 190 178 A 50 50 0 0 0 190 178" fill="none" stroke="#f07167" stroke-width="3" />
               <text id="sim-arc-label" x="202" y="160" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold" fill="#f07167">0.0°</text>
 
-              <!-- Sliding_Weight_Carriage (200g Tungsten Putty) -->
+              <!-- Sliding_Weight_Carriage (79.66 g Euro Coin Ballast) -->
               <g id="sim-sled-group" transform="translate(595, 178)">
                 <rect x="-48" y="-35" width="96" height="70" rx="6" fill="#f07167" stroke="#0d222b" stroke-width="2" />
                 <line x1="-38" y1="-23" x2="38" y2="-23" stroke="#fdfcdc" stroke-width="1.5" stroke-dasharray="4,2" />
-                <text x="0" y="-5" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">200g PUTTY</text>
+                <text x="0" y="-5" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10.5" fill="#fdfcdc">79.66g COINS</text>
                 <text x="0" y="12" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold" fill="#fdfcdc">CARRIAGE</text>
                 <circle cx="0" cy="0" r="6" fill="#fdfcdc" stroke="#0d222b" stroke-width="2" />
               </g>
@@ -501,13 +543,13 @@
               <span id="metric-disp" class="font-display text-lg text-coral">+80.0 mm</span>
             </div>
             <div class="bp-card-peach p-3">
-              <span class="text-xs font-mono uppercase text-ink/75 block">Wrist Torque Delta (200g)</span>
-              <span id="metric-torque" class="font-display text-lg text-cerulean">+15.70 N·cm</span>
+              <span class="text-xs font-mono uppercase text-ink/75 block">Wrist Torque Delta (79.66g)</span>
+              <span id="metric-torque" class="font-display text-lg text-cerulean">+6.25 N·cm</span>
             </div>
           </div>
         </div>
 
-        <!-- Hardware Wiring Schematic SVG + Mermaid Live Link -->
+        <!-- Hardware Wiring Schematic SVG + Closed-Loop Pipeline -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bp-card-peach p-4 space-y-2">
             <h3 class="font-display text-sm text-cerulean">POWER ISOLATION &amp; UDP TELEMETRY SCHEMATIC</h3>
@@ -515,7 +557,7 @@
               <rect x="6" y="6" width="448" height="208" rx="8" fill="#fdfcdc" stroke="#0081a7" stroke-width="1.5" />
               <rect x="22" y="26" width="120" height="58" rx="6" fill="#0081a7" />
               <text x="82" y="51" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">META QUEST 3</text>
-              <text x="82" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fed9b7">Unity OpenXR C#</text>
+              <text x="82" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fed9b7">Unity 6 OpenXR C#</text>
 
               <line x1="142" y1="55" x2="188" y2="55" stroke="#f07167" stroke-width="2.5" stroke-dasharray="4,3" />
               <text x="165" y="46" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" fill="#f07167">UDP:4210</text>
@@ -528,7 +570,7 @@
               <text x="378" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="bold" fill="#0081a7">PWM 500-1600µs</text>
 
               <rect x="22" y="130" width="160" height="58" rx="6" fill="#fed9b7" stroke="#0081a7" stroke-width="1.5" />
-              <text x="102" y="155" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10.5" fill="#0d222b">EXTERNAL 5V RAIL</text>
+              <text x="102" y="155" text-anchor="middle" font-family="Silkscreen, monospace" font-size="10.5" fill="#0d222b">ISOLATED 5V RAIL</text>
               <text x="102" y="172" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#0081a7">Prevents COM3 Brownouts</text>
 
               <line x1="182" y1="159" x2="310" y2="159" stroke="#f07167" stroke-width="3" />
@@ -536,7 +578,7 @@
 
               <rect x="310" y="125" width="128" height="66" rx="6" fill="#f07167" stroke="#0d222b" stroke-width="1.5" />
               <text x="374" y="153" text-anchor="middle" font-family="Silkscreen, monospace" font-size="11" fill="#fdfcdc">MIUZEI MF90</text>
-              <text x="374" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fdfcdc">200g Tungsten Sled</text>
+              <text x="374" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fdfcdc">79.66g Coin Sled</text>
             </svg>
           </div>
 
@@ -544,7 +586,7 @@
             <div class="space-y-2">
               <h3 class="font-display text-sm text-cerulean" data-i18n="closed_loop_title">CLOSED-LOOP VR HAPTIC PIPELINE</h3>
               <p class="text-xs sm:text-sm text-ink/90 leading-relaxed" data-i18n="closed_loop_desc">
-                Unity OpenXR queries held virtual object inertia and streams direct microsecond pulse widths over UDP to 192.168.4.1:4210. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer, positioning the 200 g tungsten putty carriage along the 3D-printed crank-slider track.
+                Unity 6 OpenXR queries held virtual object mass and streams UDP commands to 192.168.4.1:4210 while toggleable visual cues (VisualCuesManager / WeightVisualCueController) adjust ease-in and smoothing. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer.
               </p>
             </div>
           </div>
@@ -906,8 +948,8 @@
         badge: 'TRACK A // R&D LAB',
         titleEn: 'Dynamic Weight-Shifting VR Haptic Controller',
         titleFr: 'Contrôleur Haptique VR à Déplacement de Masse',
-        descEn: '5-part Fusion 360 crank-slider mechanism driven by a Miuzei MF90 servo and Heltec ESP32 SoftAP UDP bridge (500 µs right full push to 1600 µs up retract) shifting tungsten/coin ballast.',
-        descFr: 'Mécanisme bielle-manivelle en 5 pièces (Fusion 360) piloté par servo Miuzei MF90 et pont UDP ESP32 (500 µs poussée droite à 1600 µs haut) déplaçant le lest.',
+        descEn: '5-part Fusion 360 crank-slider mechanism driven by a Miuzei MF90 servo and Heltec ESP32 SoftAP UDP bridge (500 µs right full push to 1600 µs up retract) shifting 79.66 g euro coin ballast.',
+        descFr: 'Mécanisme bielle-manivelle en 5 pièces (Fusion 360) piloté par servo Miuzei MF90 et pont UDP ESP32 (500 µs poussée droite à 1600 µs haut) déplaçant 79,66 g de pièces en euros.',
         route: 'rnd',
         ctaEn: 'Launch Interactive Kinematics Lab',
         ctaFr: 'Ouvrir le Simulateur Cinématique',
@@ -918,8 +960,8 @@
             <rect x="35" y="75" width="46" height="44" rx="5" fill="#0081a7"/>
             <line x1="65" y1="97" x2="125" y2="97" stroke="#00afb9" stroke-width="6" stroke-linecap="round"/>
             <line x1="125" y1="97" x2="255" y2="97" stroke="#0d222b" stroke-width="5" stroke-linecap="round"/>
-            <rect x="235" y="74" width="66" height="46" rx="5" fill="#f07167" stroke="#0d222b" stroke-width="1.5"/>
-            <text x="268" y="101" text-anchor="middle" font-family="Silkscreen, monospace" font-size="9" fill="#fdfcdc">200g SLED</text>
+            <rect x="235" y="74" width="76" height="46" rx="5" fill="#f07167" stroke="#0d222b" stroke-width="1.5"/>
+            <text x="273" y="101" text-anchor="middle" font-family="Silkscreen, monospace" font-size="8.5" fill="#fdfcdc">79.66g SLED</text>
             <text x="180" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0081a7">UDP 192.168.4.1:4210 • 250ms Auto-Release</text>
           </svg>`
       },
@@ -2139,7 +2181,7 @@ namespace NavalNetwork
         fullDate: 'December 14, 2026',
         goal: 'Build and deploy an interactive Meta Quest 3 VR playground in Unity 6, synchronize real-time virtual object interactions with the physical crank-slider haptic weight prototype over Wi-Fi UDP.',
         actions: 'Created a standalone Meta Quest 3 Unity 6 project configured for OpenXR and XR Interaction Toolkit, imported the XR Hands package and Hands Interaction Demo sample to replace default controller meshes with animated VR hands, and resolved Android APK build/deployment on the headset. Implemented wireless UDP transmission (192.168.4.1:4210) mapping virtual object mass (0.0 kg–1.0 kg) to calibrated servo angles (0°–90°) across three interactive scenarios: discrete weighted weapons (WeightedWeapon.cs), dynamic liquid draining (PourableBottle.cs), and two-handed scaling (MoldableWeightCube.cs). Added right-hand interactor filtering so grabbing secondary objects with the left hand never overrides or resets the active right-hand weight.',
-        findings: 'Real-time UDP synchronization from the standalone Quest 3 headset to the Heltec ESP32 works cleanly with imperceptible latency, and testing the physical prototype in VR produces a noticeable perceptual weight shift as the 200 g tungsten carriage translates along the track.',
+        findings: 'Real-time UDP synchronization from the standalone Quest 3 headset to the Heltec ESP32 works cleanly with imperceptible latency, and testing the physical prototype in VR produces a noticeable perceptual weight shift as the carriage translates along the track.',
         nextSteps: 'Research, then potentially 3D-print and assemble the solution to the Quest 3 controller clamping device.'
       },
       {
@@ -2399,7 +2441,7 @@ namespace QuestHaptics.VR
         pillar2_title: 'GAMEPLAY & TACTICAL AI',
         pillar2_desc: 'Replicated Unreal Engine 5 Gameplay Ability System attributes, Hierarchical Finite State Machines with raycast cover scoring, Monte Carlo Tree Search, and weighted A* navigation graphs.',
         pillar3_title: 'TOOLS & VR HAPTIC R&D',
-        pillar3_desc: 'Bridging virtual telemetry with physical mechatronics: Fusion 360 crank-slider linkages, Heltec ESP32 SoftAP UDP firmware, 200 g tungsten putty sleds, and Unity OpenXR bridges.',
+        pillar3_desc: 'Bridging virtual telemetry with physical mechatronics: Fusion 360 crank-slider linkages, Heltec ESP32 SoftAP UDP firmware, 79.66 g coin ballast sleds (226 g sub-assembly), and Unity OpenXR bridges.',
         proj_kicker: 'VERIFIED SOURCE IMPLEMENTATIONS',
         proj_heading: 'SYSTEMS & GAMEPLAY ARCHITECTURE ARCHIVE',
         proj_sub: 'Each project includes its CCP engineering breakdown, inline SVG diagram, Mermaid Live link, and an individual collapsible source drawer.',
@@ -2407,11 +2449,15 @@ namespace QuestHaptics.VR
         rnd_title: 'DYNAMIC WEIGHT-SHIFTING VR HAPTICS & CHAOS PHYSICS',
         rnd_subtitle: 'Experimental research combining kinesthetic center-of-mass actuation on Meta Quest 3 with real-time Unreal Engine 5 Chaos destruction and procedural mesh slicing.',
         track_a_title: 'Dynamic Weight-Shifting VR Haptic Controller',
+        paper_kicker: 'ISART DIGITAL // GP3 R&D REPORT (DEC 3 – DEC 18, 2026)',
+        download_paper: 'Download Paper (PDF)',
+        read_paper: 'Read PDF ↗',
+        paper_abstract: 'Consumer VR controllers keep a fixed mass and center of mass, so heavy virtual tools feel physically identical to light props. This project asks to what extent active crank-slider ballast shifting (0°–90° vs. locked at 0°) and toggleable visual cues (ON vs. OFF) affect perceived weight and wrist exertion on a Meta Quest 3. Combining targeted literature review and prototyping, I built a wireless, tool-less PLA attachment (Miuzei MF90 servo, Heltec ESP32, Wi-Fi UDP) paired with Unity 6 ease-in and inertia-lag cues holding 79.66 g of euro coins inside a 226 g weighed sub-assembly, delivering a working testbed and reproducible 2×2 study plan.',
         sim_title: 'INTERACTIVE PWM & CRANK-SLIDER KINEMATICS SIMULATOR',
-        sim_desc: '0° (500 µs) aligns the 40.0 mm Crank_Arm horizontally to the RIGHT, pushing the 200 g tungsten sled all the way down the track (+80.0 mm max extension). 90° (1600 µs) points straight UP, retracting the sled leftward.',
+        sim_desc: '0° (500 µs) aligns the 40.0 mm Crank_Arm horizontally to the RIGHT, pushing the sled all the way down the track (+80.0 mm max extension). 90° (1600 µs) points straight UP, retracting the sled leftward.',
         work_sub: 'Jeremy Popov - Engine & Gameplay Programmer, Paris, France',
         closed_loop_title: 'CLOSED-LOOP VR HAPTIC PIPELINE',
-        closed_loop_desc: 'Unity OpenXR queries held virtual object inertia and streams direct microsecond pulse widths over UDP to 192.168.4.1:4210. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer, positioning the 200 g tungsten putty carriage along the 3D-printed crank-slider track.',
+        closed_loop_desc: 'Unity 6 OpenXR queries held virtual object mass and streams UDP commands to 192.168.4.1:4210 while toggleable visual cues (VisualCuesManager / WeightVisualCueController) adjust ease-in and smoothing. The Heltec ESP32 drives GPIO 26 with a 250 ms PWM auto-release timer.',
         logbook_title: 'R&D ENGINEERING LOGBOOK (DEC 4 – DEC 17, 2026)',
         logbook_hint: 'Collapsed by default — click Open Logs to browse all entries or pick a specific date',
         open_logs: 'Open Logs',
@@ -2440,7 +2486,7 @@ namespace QuestHaptics.VR
         pillar2_title: 'GAMEPLAY & IA TACTIQUE',
         pillar2_desc: 'Attributs Gameplay Ability System repliques sous UE5, automates hierarchiques (HFSM) avec calcul de couverture par raycast, MCTS et graphes de navigation A*.',
         pillar3_title: 'OUTILS & R&D HAPTIQUE VR',
-        pillar3_desc: 'Connexion entre telemetrie virtuelle et mecatronique : mecanisme bielle-manivelle Fusion 360, firmware ESP32 UDP, chariot 200 g tungstene et pont OpenXR Unity.',
+        pillar3_desc: 'Connexion entre telemetrie virtuelle et mecatronique : mecanisme bielle-manivelle Fusion 360, firmware ESP32 UDP, chariot 79,66 g (226 g) et pont OpenXR Unity.',
         proj_kicker: 'IMPLEMENTATIONS SOURCES VERIFIEES',
         proj_heading: 'ARCHIVE D ARCHITECTURE SYSTEMES & GAMEPLAY',
         proj_sub: 'Chaque projet presente son analyse CCP, son schema SVG, un lien Mermaid Live et son propre bouton Afficher le code.',
@@ -2448,15 +2494,19 @@ namespace QuestHaptics.VR
         rnd_title: 'HAPTIQUE VR A DEPLACEMENT DE MASSE & PHYSIQUE CHAOS',
         rnd_subtitle: 'Recherche experimentale combinant actionnement kinesthesique du centre de gravite sur Meta Quest 3, destruction Chaos UE5 et decoupe procedurale.',
         track_a_title: 'Controleur Haptique VR a Deplacement de Masse',
+        paper_kicker: 'ISART DIGITAL // RAPPORT R&D GP3 (3 DÉC – 18 DÉC 2026)',
+        download_paper: 'Télécharger le rapport (PDF)',
+        read_paper: 'Lire le PDF ↗',
+        paper_abstract: 'Les contrôleurs VR grand public conservent une masse et un centre de gravité fixes : les outils virtuels lourds procurent ainsi les mêmes sensations physiques que les objets légers. Ce projet évalue dans quelle mesure un déplacement actif de lest par mécanisme bielle-manivelle (0°–90° vs bloqué à 0°) et des indices visuels activables (ON vs OFF) influencent le poids perçu et la fatigue du poignet sur Meta Quest 3. Associant revue de littérature ciblée et prototypage, j\'ai conçu un module PLA sans fil et sans outil (servo Miuzei MF90, Heltec ESP32, Wi-Fi UDP) couplé à des indices d\'inertie sous Unity 6, logeant 79,66 g de pièces en euros dans un sous-ensemble de 226 g, livrant un banc de test fonctionnel et un protocole d\'étude 2×2 reproductible.',
         sim_title: 'SIMULATEUR CINEMATIQUE PWM & BIELLE-MANIVELLE',
-        sim_desc: '0 deg (500 us) aligne Crank_Arm horizontalement vers la DROITE, poussant le chariot de 200 g tout au bout du rail (+80.0 mm). 90 deg (1600 us) pointe vers le HAUT, retractant le chariot.',
+        sim_desc: '0 deg (500 us) aligne Crank_Arm horizontalement vers la DROITE, poussant le chariot tout au bout du rail (+80.0 mm). 90 deg (1600 us) pointe vers le HAUT, retractant le chariot.',
         logbook_title: 'JOURNAL D INGENIERIE R&D (4 DEC - 17 DEC 2026)',
         logbook_hint: 'Masque par defaut - cliquez sur Ouvrir les logs pour tout voir ou filtrer par date',
         open_logs: 'Ouvrir les logs',
         close_logs: 'Fermer les logs',
         work_sub: 'Jeremy Popov - Programmeur Moteur & Gameplay, Paris, France',
         closed_loop_title: 'BOUCLE HAPTIQUE VR FERMEE',
-        closed_loop_desc: 'Unity OpenXR interroge l inertie de l objet virtuel et diffuse des largeurs d impulsion en microsecondes via UDP vers 192.168.4.1:4210. L ESP32 Heltec pilote GPIO 26 avec relachement PWM auto de 250 ms pour placer le chariot tungstene de 200 g sur le rail.',
+        closed_loop_desc: 'Unity 6 OpenXR interroge la masse de l objet virtuel et diffuse des commandes UDP vers 192.168.4.1:4210 pendant que les indices visuels ajustent l amorti. L ESP32 Heltec pilote GPIO 26 avec relachement PWM auto de 250 ms.',
         track_b_title: 'Destruction Chaos & Decoupe Procedurale de Maillage',
         work_kicker: 'CURRICULUM VITAE // EXPERIENCES & FORMATION VERIFIEES',
         work_title: 'EXPERIENCE PROFESSIONNELLE, PRODUCTIONS & FORMATION',
@@ -2510,9 +2560,6 @@ namespace QuestHaptics.VR
       document.body.removeChild(ta);
     }
 
-    // -------------------------------------------------------------------------
-    // Render Intro Featured Preview Switcher
-    // -------------------------------------------------------------------------
     function renderFeaturedPreview() {
       const tabsEl = document.getElementById('feat-preview-tabs');
       const bodyEl = document.getElementById('feat-preview-body');
@@ -2544,9 +2591,6 @@ namespace QuestHaptics.VR
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // Render Projects Grid (Individual Hidden-by-Default Collapsible Drawers)
-    // -------------------------------------------------------------------------
     function renderProjects() {
       const grid = document.getElementById('projects-grid');
       if (!grid) return;
@@ -2589,7 +2633,6 @@ namespace QuestHaptics.VR
               </a>
             </div>
 
-            <!-- CCP Breakdown -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="bp-card-peach p-4 space-y-1">
                 <h3 class="font-display text-xs text-cerulean">${currentLang === 'en' ? 'CONTEXT' : 'CONTEXTE'}</h3>
@@ -2605,12 +2648,10 @@ namespace QuestHaptics.VR
               </div>
             </div>
 
-            <!-- Inline Technical SVG Schematic -->
             <div class="bp-card-peach p-3 max-w-2xl">
               ${proj.diagramSvg}
             </div>
 
-            <!-- Individual Collapsible Code Drawer (Hidden by Default) -->
             <div class="space-y-3 pt-2 border-t border-cerulean/30">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <button type="button"
@@ -2657,9 +2698,6 @@ namespace QuestHaptics.VR
       }).join('');
     }
 
-    // -------------------------------------------------------------------------
-    // Render R&D Logbook (Collapsed by Default, Open/Close + Date Filter)
-    // -------------------------------------------------------------------------
     function buildRndLogbook() {
       const toggleBtn = document.getElementById('rnd-logs-toggle');
       const toggleLabel = document.getElementById('rnd-logs-toggle-label');
@@ -2724,9 +2762,6 @@ namespace QuestHaptics.VR
       `).join('');
     }
 
-    // -------------------------------------------------------------------------
-    // Render R&D Collapsible Code Viewer
-    // -------------------------------------------------------------------------
     function renderRndCode() {
       const toggleBtn = document.getElementById('rnd-code-toggle');
       const toggleLabel = document.getElementById('rnd-code-toggle-label');
@@ -2755,9 +2790,6 @@ namespace QuestHaptics.VR
       if (carbonLink) carbonLink.href = buildCarbonUrl(file.code);
     }
 
-    // -------------------------------------------------------------------------
-    // Exact Crank-Slider Kinematics Simulator (0 deg = RIGHT, 90 deg = UP)
-    // -------------------------------------------------------------------------
     function updatePwmSimulator(rawPwm) {
       const pwm = Math.max(500, Math.min(1600, Number(rawPwm) || 500));
       const ratio = (pwm - 500) / (1600 - 500);
@@ -2772,7 +2804,7 @@ namespace QuestHaptics.VR
 
       const travelRatio = (xCurr - xAtNinety) / (xAtZero - xAtNinety);
       const dispMm = Math.max(0, travelRatio * 80.0);
-      const torqueNcm = 0.20 * 9.81 * (dispMm / 10.0);
+      const torqueNcm = 0.07966 * 9.81 * (dispMm / 10.0);
 
       const badge = document.getElementById('pwm-readout-badge');
       const mPwm = document.getElementById('metric-pwm');
@@ -2835,9 +2867,6 @@ namespace QuestHaptics.VR
       }
     }
 
-    // -------------------------------------------------------------------------
-    // Render Exact CV Work Experience, Productions, Education & Skills
-    // -------------------------------------------------------------------------
     function renderWorkTimeline() {
       const container = document.getElementById('work-timeline');
       if (!container) return;
@@ -2887,7 +2916,6 @@ namespace QuestHaptics.VR
       `).join('');
 
       container.innerHTML = `
-        <!-- Professional Experience -->
         <section class="bp-card p-6 sm:p-8 space-y-4">
           <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
             ${isEn ? 'PROFESSIONAL EXPERIENCE' : 'EXPÉRIENCE PROFESSIONNELLE'}
@@ -2895,7 +2923,6 @@ namespace QuestHaptics.VR
           <div class="space-y-4">${expHtml}</div>
         </section>
 
-        <!-- Featured CV Game & Engine Productions -->
         <section class="bp-card p-6 sm:p-8 space-y-4">
           <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
             ${isEn ? 'ENGINE & GAME PRODUCTIONS' : 'PROJETS MOTEUR & JEUX VIDÉO'}
@@ -2903,7 +2930,6 @@ namespace QuestHaptics.VR
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${prodHtml}</div>
         </section>
 
-        <!-- Academic Education -->
         <section class="bp-card p-6 sm:p-8 space-y-4">
           <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
             ${isEn ? 'EDUCATION' : 'FORMATION ACADÉMIQUE'}
@@ -2911,7 +2937,6 @@ namespace QuestHaptics.VR
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${eduHtml}</div>
         </section>
 
-        <!-- Hard Skills, Languages & Events -->
         <section class="bp-card p-6 sm:p-8 space-y-4">
           <h2 class="font-display text-lg sm:text-xl text-cerulean border-b border-cerulean pb-2">
             ${isEn ? 'HARD SKILLS, LANGUAGES & COMMUNITY EVENTS' : 'COMPÉTENCES TECHNIQUES, LANGUES & ÉVÉNEMENTS'}
@@ -2931,9 +2956,6 @@ namespace QuestHaptics.VR
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // Navigation & Bilingual Sync
-    // -------------------------------------------------------------------------
     function navigateTo(route) {
       const validRoutes = ['intro', 'projects', 'rnd', 'work'];
       const target = validRoutes.includes(route) ? route : 'intro';
@@ -3111,3 +3133,6 @@ namespace QuestHaptics.VR
   </script>
 </body>
 </html>
+```[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+```
